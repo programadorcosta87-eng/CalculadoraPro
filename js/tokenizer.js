@@ -69,11 +69,11 @@ export function tokenize(expression) {
       const word = expression.slice(start, i).toLowerCase();
       if (FUNCTIONS.has(word)) tokens.push({ type: TokenType.FUNCTION, value: word });
       else if (CONSTANTS.has(word)) tokens.push({ type: TokenType.CONSTANT, value: word });
-      else throw new Error(\`Token desconhecido: \${word}\`);
+      else throw new Error('Token desconhecido: ' + word);
       continue;
     }
 
-    throw new Error(\`Caractere inválido: \${char}\`);
+    throw new Error('Caractere inválido: ' + char);
   }
   return tokens;
 }
