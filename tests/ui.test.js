@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+class FakeElement {
+  constructor(tagName = 'DIV') {
+    this.tagName = tagName;
+    this.children = [];
+    this.listeners = {};
+    this.attributes = {};
+    this.textContent = '';
+    this.classList = {
+      values: new Set(),
+      add: (name) => this.classList.values.add(name),
+      toggle: (name, force) => {
+        if (force) this.classList.values.add(name);
+        else this.classList.values.delete(name);
+      },
+    };
+  }
+  appendChild(child) { this.children.push(child); return child; }
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+}
+
+const elements = {
+  history: new FakeElement(),
+  result: new FakeElement(),
+  keypad: new FakeElement('SECTION'),
+};
+const documentListeners = {};
+globalThis.HTMLElement = FakeElement;
+globalThis.document = {
+  getElementById(id) { return elements[id] ?? null; },
+  createElement(tag) { return new FakeElement(tag.toUpperCase()); },
+  addEventListener(name, callback) { documentListeners[name] = callback; },
+};
+const storage = new Map();
+globalThis.localStorage = {
+  getItem(key) { return storage.get(key) ?? null; },
+  setItem(key, value) { storage.set(key, String(value)); },
+  removeItem(key) { storage.delete(key); },
+};
+await import('../js/main.js');
+
+function click(label) {
+  const button = elements.keypad.children.find((item) => item.textContent === label);
+  assert.ok(button, `Botão ${label} deve existir`);
+  button.listeners.click();
+}
+
+test('renderiza todos os botões e executa sequência por toque', () => {
+  assert.equal(elements.keypad.children.length, 40);
+  assert.ok(elements.keypad.children.every((button) => button.tagName === 'BUTTON'));
+  click('2');
+  click('=');
+  assert.equal(elements.result.textContent, '2');
+  click('(');
+  assert.equal(elements.result.textContent, '(');
+  click('3');
+  click('+');
+  click('4');
+  click(')');
+  click('=');
+  assert.equal(elements.result.textContent, '7');
+});
+
+test('funções, apagar, limpar e histórico funcionam pela interface', () => {
+  click('sin');
+  click('0');
+  click(')');
+  click('=');
+  assert.equal(elements.result.textContent, '0');
+  click('DEL');
+  assert.equal(elements.result.textContent, '0');
+  assert.ok(elements.history.textContent.includes('sin(0) = 0'));
+  click('Clear Hist');
+  assert.equal(elements.history.textContent, '');
+  click('C');
+  assert.equal(elements.result.textContent, '0');
+});
+
+test('teclado físico calcula, apaga e ignora campos de texto', () => {
+  let prevented = false;
+  const send = (key, target = new FakeElement()) => {
+    prevented = false;
+    documentListeners.keydown({
+      key,
+      target,
+      preventDefault() { prevented = true; },
+    });
+  };
+  send('8');
+  assert.equal(prevented, true);
+  send('*');
+  send('5');
+  send('Enter');
+  assert.equal(elements.result.textContent, '40');
+  send('Backspace');
+  assert.equal(elements.result.textContent, '4');
+  const input = new FakeElement('INPUT');
+  send('9', input);
+  assert.equal(prevented, false);
+  assert.equal(elements.result.textContent, '4');
+});
