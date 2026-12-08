@@ -81,6 +81,22 @@ test('funções, apagar, limpar e histórico funcionam pela interface', () => {
   click('pi');
   click('=');
   assert.equal(elements.result.textContent, String(2 * Math.PI));
+  click('C');
+  click('.');
+  click('5');
+  click('+');
+  click('0');
+  click('.');
+  click('5');
+  click('=');
+  assert.equal(elements.result.textContent, '1');
+  click('C');
+  click('2');
+  click('(');
+  click('3');
+  click(')');
+  click('=');
+  assert.equal(elements.result.textContent, '6');
 });
 
 test('teclado físico calcula, apaga e ignora campos de texto', () => {
