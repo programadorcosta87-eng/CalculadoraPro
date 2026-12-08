@@ -8,7 +8,7 @@ const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
   { label: 'C', type: 'accent', aria: 'Limpar expressão' },
-  { label: 'DEL', type: 'utility', aria: 'Apagar último caractere' },
+  { label: 'DEL', type: 'utility', aria: 'DEL — apagar último caractere' },
   { label: '(', type: 'utility' },
   { label: ')', type: 'utility' },
   { label: '7' }, { label: '8' }, { label: '9' }, { label: '/', type: 'operator' },
@@ -20,7 +20,7 @@ const buttons = [
   { label: 'acos', type: 'utility' }, { label: 'atan', type: 'utility' }, { label: 'log', type: 'utility' }, { label: 'ln', type: 'utility' },
   { label: 'abs', type: 'utility' }, { label: 'fact', type: 'utility' }, { label: 'sinh', type: 'utility' }, { label: 'cosh', type: 'utility' },
   { label: 'tanh', type: 'utility' }, { label: 'pi', type: 'utility' }, { label: 'e', type: 'utility' },
-  { label: 'Clear Hist', type: 'utility wide-label', aria: 'Limpar histórico' }
+  { label: 'Clear Hist', type: 'utility wide-label', aria: 'Clear Hist — limpar histórico' }
 ];
 
 const FUNCTIONS = new Set([
