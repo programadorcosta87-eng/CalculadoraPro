@@ -1,12 +1,44 @@
-# CALCULADORA PRO
+# Calculadora Pro
 
-Uma calculadora avançada, segura, premium e profissional construída para o navegador.
+Calculadora científica para navegador, com interface responsiva, operações aritméticas, funções matemáticas e histórico local.
 
-## Objetivos
-- Segurança máxima (sem `eval`).
-- Precisão matemática.
-- Interface premium responsiva.
+**Aplicação:** https://calculadora-pro-dun.vercel.app/
+
+## Recursos
+- Operações: adição, subtração, multiplicação, divisão, resto e potência.
+- Parênteses e sinais unários.
+- Funções: raiz quadrada e cúbica, fatorial, logaritmos, trigonométricas, trigonométricas inversas, hiperbólicas e valor absoluto.
+- Constantes `pi` e `e`; trigonometria em radianos.
+- Teclado na tela e entrada por teclado físico.
+- Histórico recente salvo localmente no navegador.
+- Parser próprio: a entrada não é executada com `eval` ou `Function`.
+
+## Como usar
+Abra a aplicação no navegador e toque nos botões ou use o teclado físico. Pressione `Enter` ou `=` para calcular, `Escape` para limpar e `Backspace` para apagar o último caractere. O botão **Clear Hist** apaga o histórico local.
+
+## Desenvolvimento e testes
+Requer Node.js 20 ou superior.
+
+```bash
+npm test
+```
+
+Os testes usam o executor nativo `node:test`; não é necessário instalar dependências.
 
 ## Estrutura
-- `src/`: Código fonte.
-- `tests/`: Suíte de testes.
+- `index.html`: estrutura da aplicação.
+- `css/style.css`: interface e responsividade.
+- `js/main.js`: interação, teclado e atualização do visor.
+- `js/tokenizer.js`: validação e tokenização da expressão.
+- `js/parser.js`: análise sintática e conversão para RPN.
+- `js/engine.js`: execução segura das operações.
+- `js/history.js`: histórico no armazenamento local.
+- `tests/`: testes automatizados.
+- `.github/workflows/tests.yml`: execução dos testes no GitHub Actions.
+- `vercel.json`: cabeçalhos HTTP de segurança.
+
+## Limitações matemáticas
+Os cálculos usam números de ponto flutuante IEEE 754 (não indicados para contabilidade ou precisão decimal financeira). A trigonometria usa radianos. O operador `%` calcula o resto da divisão, não porcentagem. O histórico pertence ao navegador e dispositivo usados.
+
+## Privacidade
+Consulte [PRIVACY.md](PRIVACY.md) para saber quais dados são processados localmente e quais metadados podem ser tratados pela infraestrutura de hospedagem.
