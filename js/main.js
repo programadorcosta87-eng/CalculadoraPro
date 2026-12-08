@@ -4,86 +4,135 @@ import { addEntry, getEntries, clearHistory } from './history.js';
 const displayExpression = document.getElementById('history');
 const displayResult = document.getElementById('result');
 const keypad = document.getElementById('keypad');
+const MAX_EXPRESSION_LENGTH = 1000;
 
-// Botões conforme especificação original (Funcionalidades Básicas + Científicas)
 const buttons = [
-  { label: 'C', type: 'accent' }, { label: '(', type: 'normal' }, { label: ')', type: 'normal' }, { label: '/', type: 'normal' },
-  { label: '7', type: 'normal' }, { label: '8', type: 'normal' }, { label: '9', type: 'normal' }, { label: '*', type: 'normal' },
-  { label: '4', type: 'normal' }, { label: '5', type: 'normal' }, { label: '6', type: 'normal' }, { label: '-', type: 'normal' },
-  { label: '1', type: 'normal' }, { label: '2', type: 'normal' }, { label: '3', type: 'normal' }, { label: '+', type: 'normal' },
-  { label: '0', type: 'normal' }, { label: '.', type: 'normal' }, { label: '=', type: 'accent' }, { label: 'sqrt', type: 'normal' },
-  { label: 'sin', type: 'normal' }, { label: 'cos', type: 'normal' }, { label: 'tan', type: 'normal' }, { label: '^', type: 'normal' },
-  { label: 'log', type: 'normal' }, { label: 'ln', type: 'normal' }, { label: 'pi', type: 'normal' }, { label: 'Clear Hist', type: 'normal' }
+  { label: 'C', type: 'accent', action: 'clear', aria: 'Limpar expressão' },
+  { label: 'DEL', type: 'utility', action: 'delete', aria: 'Apagar último caractere' },
+  { label: '(', type: 'utility' },
+  { label: ')', type: 'utility' },
+  { label: '7' }, { label: '8' }, { label: '9' }, { label: '/', type: 'operator' },
+  { label: '4' }, { label: '5' }, { label: '6' }, { label: '*', type: 'operator' },
+  { label: '1' }, { label: '2' }, { label: '3' }, { label: '-', type: 'operator' },
+  { label: '0' }, { label: '.' }, { label: '=', type: 'equals', action: 'equals' }, { label: '+', type: 'operator' },
+  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'sqrt', type: 'utility' }, { label: 'pi', type: 'utility' },
+  { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'log', type: 'utility' },
+  { label: 'ln', type: 'utility' }, { label: 'abs', type: 'utility' }, { label: 'cbrt', type: 'utility' }, { label: 'fact', type: 'utility' },
+  { label: 'Clear Hist', type: 'utility wide-label', action: 'clear-history', aria: 'Limpar histórico' }
 ];
 
-buttons.forEach(btn => {
-  const button = document.createElement('button');
-  button.textContent = btn.label;
-  button.setAttribute('aria-label', `Botão ${btn.label}`);
-  button.onclick = () => handleInput(btn.label);
-  if (btn.type === 'accent') button.classList.add('accent');
-  keypad.appendChild(button);
-});
-
 let currentExpression = '';
+let justCalculated = false;
 
-// Teclado físico
-document.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLElement && event.target.isContentEditable) return;
-  const key = event.key;
-  if (/[0-9]/.test(key) || ['+', '-', '*', '/', '(', ')', '.', '%', '^'].includes(key)) {
-    handleInput(key);
-  } else if (key === 'Enter') {
-    event.preventDefault();
-    handleInput('=');
-  } else if (key === 'Escape') {
-    handleInput('C');
-  } else if (key === 'Backspace') {
-    event.preventDefault();
-    currentExpression = currentExpression.slice(0, -1);
-    displayResult.textContent = currentExpression || '0';
-  }
-});
+function renderResult(value) {
+  displayResult.textContent = String(value);
+  const length = displayResult.textContent.length;
+  displayResult.style.fontSize = length > 48
+    ? 'clamp(.72rem, 3.2vw, 1rem)'
+    : length > 28
+      ? 'clamp(.9rem, 4vw, 1.25rem)'
+      : length > 16
+        ? 'clamp(1.1rem, 5.2vw, 1.65rem)'
+        : 'clamp(1.35rem, 7vw, 2.35rem)';
+}
+
+function renderExpression() {
+  renderResult(currentExpression || '0');
+}
 
 function updateHistoryDisplay() {
   const entries = getEntries();
-  if (entries.length > 0) {
-    displayExpression.textContent = `${entries[0].expression} = ${entries[0].result}`;
-  } else {
-    displayExpression.textContent = '';
+  displayExpression.textContent = entries.length
+    ? `${entries[0].expression} = ${entries[0].result}`
+    : '';
+}
+
+function clearExpression() {
+  currentExpression = '';
+  justCalculated = false;
+  renderExpression();
+  displayExpression.textContent = '';
+}
+
+function appendInput(value) {
+  if (currentExpression.length >= MAX_EXPRESSION_LENGTH) {
+    renderResult('Limite atingido');
+    return;
   }
+
+  const isFunction = ['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'cbrt', 'fact'].includes(value);
+  if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi')) {
+    currentExpression = '';
+  }
+  justCalculated = false;
+  currentExpression += isFunction ? value + '(' : value;
+  renderExpression();
 }
 
 function handleInput(value) {
   if (value === 'C') {
-    currentExpression = '';
-    displayResult.textContent = '0';
-    displayExpression.textContent = '';
-  } else if (value === 'Clear Hist') {
+    clearExpression();
+    return;
+  }
+  if (value === 'DEL') {
+    currentExpression = currentExpression.slice(0, -1);
+    justCalculated = false;
+    renderExpression();
+    return;
+  }
+  if (value === 'Clear Hist') {
     clearHistory();
     updateHistoryDisplay();
-  } else if (value === '=') {
+    return;
+  }
+  if (value === '=') {
     try {
       const result = calculate(currentExpression);
-      displayResult.textContent = result.toString();
+      const resultText = String(result);
       addEntry(currentExpression, result);
+      currentExpression = resultText;
+      justCalculated = true;
+      renderExpression();
       updateHistoryDisplay();
-      currentExpression = result.toString();
-    } catch (e) {
-      displayResult.textContent = 'Erro';
+    } catch (error) {
+      renderResult(error instanceof Error ? error.message : 'Expressão inválida');
       currentExpression = '';
+      justCalculated = false;
     }
-  } else {
-    // Se for função, adicionar parêntese para facilitar
-    if (['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'cbrt', 'fact'].includes(value)) {
-      currentExpression += value + '(';
-      displayResult.textContent = currentExpression;
-    } else {
-      currentExpression += value;
-      displayResult.textContent = currentExpression;
-    }
+    return;
   }
+  appendInput(value);
 }
 
-// Inicializar histórico
+buttons.forEach((item) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = item.label;
+  button.setAttribute('aria-label', item.aria || item.label);
+  if (item.type) item.type.split(' ').forEach((className) => button.classList.add(className));
+  button.addEventListener('click', () => handleInput(item.label));
+  keypad.appendChild(button);
+});
+
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+
+  const { key } = event;
+  if (/^[0-9]$/.test(key) || ['+', '-', '*', '/', '(', ')', '.', '%', '^'].includes(key)) {
+    event.preventDefault();
+    handleInput(key);
+  } else if (key === 'Enter' || key === '=') {
+    event.preventDefault();
+    handleInput('=');
+  } else if (key === 'Escape') {
+    event.preventDefault();
+    handleInput('C');
+  } else if (key === 'Backspace') {
+    event.preventDefault();
+    handleInput('DEL');
+  }
+});
+
+renderResult('0');
 updateHistoryDisplay();
