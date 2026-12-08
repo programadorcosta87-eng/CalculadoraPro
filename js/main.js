@@ -117,7 +117,7 @@ function handleInput(value) {
   if (value === 'ANS') {
     if (justCalculated) currentExpression = '';
     const literal = `(${String(lastAnswer)})`;
-    const previousIsValue = /(?:\\d|\\)|pi|e)$/.test(currentExpression);
+    const previousIsValue = /(?:[0-9]|\)|pi|e)$/.test(currentExpression);
     const addition = (previousIsValue ? '*' : '') + literal;
     if (currentExpression.length + addition.length > MAX_EXPRESSION_LENGTH) {
       renderResult('Limite de expressão atingido');
