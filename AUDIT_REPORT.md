@@ -34,8 +34,9 @@ O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e e
 
 ## Validação adicional em navegador e acessibilidade (08/12/2026)
 - Clone isolado da branch testado com Node.js 24.22.3: 17 testes aprovados, 0 falhas.
-- Chromium headless executado em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal, todos os 40 botões visíveis e sem erros JavaScript no console.
+- Chromium headless executado em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal e com os 40 botões renderizados e sem erros JavaScript no console.
 - Testes por toque simulado em viewport móvel: 15 funções científicas, constantes, potência associativa à direita, sinais unários, multiplicação implícita, decimais, histórico após recarregar e tratamento de entradas inválidas.
+- `npm audit --omit=dev`: zero vulnerabilidades reportadas; o projeto não declara dependências de runtime.
 - Testes de segurança no navegador: armazenamento local indisponível sem derrubar a página; conteúdo HTML malicioso gravado no histórico é exibido como texto, sem criar elementos HTML nem executar script; nenhuma requisição externa iniciada pela aplicação.
 - axe-core executado em 280, 360 e 1280 px: zero violações automáticas. Foram corrigidos rótulos ARIA inválidos e nomes acessíveis que não continham o texto visível.
 - Contraste do botão de ação corrigido: texto branco sobre o azul principal passou de 3,20:1 para 5,38:1; no estado hover, de 2,61:1 para 6,02:1.
