@@ -14,9 +14,13 @@ export function parse(tokens) {
   const operatorStack = [];
   let parenDepth = 0;
   let expectingOperand = true;
+  let pendingFunctionParenthesis = false;
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
+    if (pendingFunctionParenthesis && token.type !== TokenType.PAREN_OPEN) {
+      throw new Error('A função precisa abrir seus próprios parênteses');
+    }
 
     switch (token.type) {
       case TokenType.NUMBER:
@@ -31,10 +35,12 @@ export function parse(tokens) {
           throw new Error('A função precisa de parênteses');
         }
         operatorStack.push(token);
+        pendingFunctionParenthesis = true;
         break;
 
       case TokenType.PAREN_OPEN:
         if (!expectingOperand) throw new Error('Operador ausente antes dos parênteses');
+        pendingFunctionParenthesis = false;
         parenDepth++;
         if (parenDepth > 20) throw new Error('Aninhamento de parênteses muito profundo');
         operatorStack.push(token);
@@ -85,6 +91,7 @@ export function parse(tokens) {
     }
   }
 
+  if (pendingFunctionParenthesis) throw new Error('A função precisa de parênteses');
   if (parenDepth !== 0) throw new Error('Parênteses não fechados');
   if (expectingOperand) throw new Error('Expressão incompleta');
 
