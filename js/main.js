@@ -65,8 +65,8 @@ function appendInput(value) {
 
   const isFunction = FUNCTIONS.has(value);
   // Insere multiplicação implícita entre valores e constantes/funções/parênteses.
-  const previousIsValue = /(?:\\d|\\)|pi|e)$/.test(currentExpression);
-  const previousEndsWithDigit = /\\d$/.test(currentExpression);
+  const previousIsValue = /(?:\d|\\)|pi|e)$/.test(currentExpression);
+  const previousEndsWithDigit = /\d$/.test(currentExpression);
   const startsValue = isFunction || value === 'pi' || value === 'e' || value === '(' || /^[0-9.]$/.test(value);
   if (previousIsValue && startsValue && (!previousEndsWithDigit || isFunction || value === 'pi' || value === 'e' || value === '(')) {
     currentExpression += '*';
