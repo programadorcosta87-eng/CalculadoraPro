@@ -16,7 +16,7 @@ const buttons = [
   { label: '4' }, { label: '5' }, { label: '6' }, { label: '*', type: 'operator' },
   { label: '1' }, { label: '2' }, { label: '3' }, { label: '-', type: 'operator' },
   { label: '0' }, { label: '.' }, { label: '=', type: 'equals' }, { label: '+', type: 'operator' },
-  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'ANS', type: 'utility' }, { label: 'sqrt', type: 'utility' },
+  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'ANS', type: 'utility' }, { label: 'sqrt', type: 'utility' }, { label: 'cbrt', type: 'utility' },
   { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'asin', type: 'utility' },
   { label: 'acos', type: 'utility' }, { label: 'atan', type: 'utility' }, { label: 'log', type: 'utility' }, { label: 'ln', type: 'utility' },
   { label: 'abs', type: 'utility' }, { label: 'fact', type: 'utility' }, { label: 'sinh', type: 'utility' }, { label: 'cosh', type: 'utility' },
