@@ -54,10 +54,13 @@ test('rejeita entradas excessivas e tokens inválidos', () => {
   assert.throws(() => tokenize('window.alert(1)'));
   assert.throws(() => calculate('fact(171)'));
   assert.throws(() => calculate('1e309'));
+  assert.throws(() => calculate('1e'));
 });
 
-test('preserva resultados finitos e operações encadeadas', () => {
+test('preserva resultados finitos, notação científica e operações encadeadas', () => {
   closeTo(calculate('0.5+0.25*2'), 1);
-  closeTo(calculate('2^(1+2)'), 8);\n  closeTo(calculate('1e-7+1'), 1.0000001);\n  assert.equal(calculate('1e+21/1e+21'), 1);\n  assert.throws(() => calculate('1e'));
+  closeTo(calculate('2^(1+2)'), 8);
+  closeTo(calculate('1e-7+1'), 1.0000001);
+  assert.equal(calculate('1e+21/1e+21'), 1);
   assert.equal(calculate('tan(0)'), 0);
 });
