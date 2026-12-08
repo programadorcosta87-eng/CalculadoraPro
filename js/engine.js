@@ -1,65 +1,74 @@
-/**
- * Engine Hardened para CALCULADORA PRO.
- */
+/** Motor matemático sem eval/Function e com validação de domínio. */
 import { tokenize, TokenType } from './tokenizer.js';
 import { parse } from './parser.js';
 
 const MATH_FUNCTIONS = {
-  sqrt: (v) => { if (v < 0) throw new Error('Domínio Inválido: Raiz negativa'); return Math.sqrt(v); },
+  sqrt: (v) => { if (v < 0) throw new Error('Domínio inválido: raiz negativa'); return Math.sqrt(v); },
   cbrt: Math.cbrt,
   fact: (n) => {
-    if (n < 0 || !Number.isInteger(n)) throw new Error('Fatorial inválido');
-    if (n > 170) return Infinity;
-    let res = 1;
-    for (let i = 2; i <= n; i++) res *= i;
-    return res;
+    if (n < 0 || !Number.isInteger(n)) throw new Error('Fatorial exige inteiro não negativo');
+    if (n > 170) throw new Error('Fatorial excede o limite numérico');
+    let result = 1;
+    for (let i = 2; i <= n; i++) result *= i;
+    return result;
   },
-  log: (v) => { if (v <= 0) throw new Error('Domínio Inválido: Log'); return Math.log10(v); },
-  ln: (v) => { if (v <= 0) throw new Error('Domínio Inválido: Ln'); return Math.log(v); },
+  log: (v) => { if (v <= 0) throw new Error('Domínio inválido: logaritmo'); return Math.log10(v); },
+  ln: (v) => { if (v <= 0) throw new Error('Domínio inválido: logaritmo natural'); return Math.log(v); },
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   abs: Math.abs, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
 };
-
 const CONSTANTS = { pi: Math.PI, e: Math.E };
 
 export function calculate(expression) {
-  const tokens = tokenize(expression);
-  const rpn = parse(tokens);
+  const rpn = parse(tokenize(expression));
   const stack = [];
 
   for (const token of rpn) {
     if (token.type === TokenType.NUMBER) {
-      stack.push(parseFloat(token.value));
+      const value = Number(token.value);
+      if (!Number.isFinite(value)) throw new Error('Número fora dos limites');
+      stack.push(value);
     } else if (token.type === TokenType.CONSTANT) {
       stack.push(CONSTANTS[token.value]);
     } else if (token.type === TokenType.OPERATOR) {
+      if (token.value === 'u+' || token.value === 'u-') {
+        if (stack.length < 1) throw new Error('Operação unária incompleta');
+        const value = stack.pop();
+        stack.push(token.value === 'u-' ? -value : value);
+        continue;
+      }
       if (stack.length < 2) throw new Error('Operação incompleta');
       const b = stack.pop();
       const a = stack.pop();
-      let res;
+      let result;
       switch (token.value) {
-        case '+': res = a + b; break;
-        case '-': res = a - b; break;
-        case '*': res = a * b; break;
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
         case '/':
           if (b === 0) throw new Error('Divisão por zero');
-          res = a / b;
+          result = a / b;
           break;
-        case '%': res = a % b; break;
-        case '^': res = Math.pow(a, b); break;
+        case '%':
+          if (b === 0) throw new Error('Módulo por zero');
+          result = a % b;
+          break;
+        case '^': result = Math.pow(a, b); break;
+        default: throw new Error('Operador desconhecido');
       }
-      if (!Number.isFinite(res)) throw new Error('Resultado fora dos limites');
-      stack.push(res);
+      if (!Number.isFinite(result)) throw new Error('Resultado fora dos limites');
+      stack.push(result);
     } else if (token.type === TokenType.FUNCTION) {
       if (stack.length < 1) throw new Error('Função sem argumento');
-      const arg = stack.pop();
-      const res = MATH_FUNCTIONS[token.value](arg);
-      if (isNaN(res)) throw new Error('Resultado inválido (NaN)');
-      stack.push(res);
+      const fn = MATH_FUNCTIONS[token.value];
+      if (!fn) throw new Error('Função desconhecida');
+      const result = fn(stack.pop());
+      if (!Number.isFinite(result)) throw new Error('Resultado inválido ou fora dos limites');
+      stack.push(result);
     }
   }
 
-  if (stack.length !== 1) throw new Error('Expressão malformada');
+  if (stack.length !== 1 || !Number.isFinite(stack[0])) throw new Error('Expressão malformada');
   return stack[0];
 }
