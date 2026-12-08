@@ -17,13 +17,13 @@ Calculadora científica para navegador, com interface responsiva, operações ar
 Abra a aplicação no navegador e toque nos botões ou use o teclado físico. Pressione `Enter` ou `=` para calcular, `Escape` para limpar e `Backspace` para apagar o último caractere. O botão **Clear Hist** apaga o histórico local.
 
 ## Desenvolvimento e testes
-Requer Node.js 20 ou superior.
+Requer Node.js 22 ou superior.
 
 ```bash
 npm test
 ```
 
-Os testes usam o executor nativo `node:test`; não é necessário instalar dependências.
+Os testes usam o executor nativo `node:test` e cobrem o motor matemático, tokenizer/parser, histórico e interações da interface simuladas; não é necessário instalar dependências.
 
 ## Estrutura
 - `index.html`: estrutura da aplicação.
