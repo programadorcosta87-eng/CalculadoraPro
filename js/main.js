@@ -64,7 +64,9 @@ function appendInput(value) {
   }
 
   const isFunction = FUNCTIONS.has(value);
-  if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi' || value === 'e')) {
+  // Após um resultado, números, constantes, funções e "(" iniciam uma nova conta.
+  // Operadores continuam permitindo encadear o resultado anterior.
+  if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi' || value === 'e' || value === '(')) {
     currentExpression = '';
   }
   justCalculated = false;
