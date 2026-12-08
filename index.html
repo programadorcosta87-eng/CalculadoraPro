@@ -1,21 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CALCULADORA PRO</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Calculadora Pro: cálculos básicos e científicos em uma interface rápida e responsiva.">
+  <title>Calculadora Pro</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="calculator">
-        <div class="display">
-            <div id="history" class="history"></div>
-            <div id="result" class="result">0</div>
-        </div>
-        <div class="keypad" id="keypad">
-            <!-- Buttons will be injected here for security and maintainability -->
-        </div>
-    </div>
-    <script type="module" src="js/main.js"></script>
+  <main class="calculator" aria-label="Calculadora Pro">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">∑</div>
+      <div class="brand-copy">
+        <p class="eyebrow">PRECISÃO EM CADA CÁLCULO</p>
+        <h1>Calculadora <span>Pro</span></h1>
+      </div>
+      <span class="status-dot" aria-label="Pronta para uso"></span>
+    </header>
+
+    <section class="display" aria-label="Visor da calculadora">
+      <div class="display-topline">
+        <span>RESULTADO</span>
+        <span class="display-mode">DEG</span>
+      </div>
+      <div id="history" class="history" aria-label="Último cálculo"></div>
+      <output id="result" class="result" aria-live="polite" aria-atomic="true">0</output>
+    </section>
+
+    <section class="keypad" id="keypad" aria-label="Teclado da calculadora">
+      <!-- Os botões são criados pelo módulo JavaScript. -->
+    </section>
+
+    <footer class="app-footer">
+      <span>Calculadora científica</span>
+      <span>Use o teclado ou toque nos botões</span>
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
