@@ -64,6 +64,13 @@ function appendInput(value) {
   }
 
   const isFunction = FUNCTIONS.has(value);
+  // Insere multiplicação implícita entre valores e constantes/funções/parênteses.
+  const previousIsValue = /(?:\\d|\\)|pi|e)$/.test(currentExpression);
+  const previousEndsWithDigit = /\\d$/.test(currentExpression);
+  const startsValue = isFunction || value === 'pi' || value === 'e' || value === '(' || /^[0-9.]$/.test(value);
+  if (previousIsValue && startsValue && (!previousEndsWithDigit || isFunction || value === 'pi' || value === 'e' || value === '(')) {
+    currentExpression += '*';
+  }
   // Após um resultado, números, constantes, funções e "(" iniciam uma nova conta.
   // Operadores continuam permitindo encadear o resultado anterior.
   if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi' || value === 'e' || value === '(')) {
