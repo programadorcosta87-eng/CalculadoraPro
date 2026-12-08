@@ -5,7 +5,7 @@ A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla pr
 
 ## Limites e proteção
 - Expressão: até 1.000 caracteres.
-- Cada literal numérico: até 20 caracteres.
+- Cada literal numérico: até 24 caracteres, incluindo notação científica (por exemplo, `1.2e-7`).
 - Parênteses aninhados: até 20 níveis.
 - Fatorial: inteiro não negativo até 170; acima disso a operação é rejeitada.
 - Somente operadores, funções e constantes explicitamente permitidos são aceitos.
