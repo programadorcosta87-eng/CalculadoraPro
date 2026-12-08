@@ -42,7 +42,7 @@ test('funções científicas e constantes', () => {
 test('rejeita entradas e expressões malformadas', () => {
   for (const expression of [
     '', '1+', '*2', '1..2', '1/0', '2(3)', '(2+3', 'sqrt(-1)', 'tan(pi/2)',
-    'log(0)', 'unknown(2)', '()', 'sin()', '1 2', '1+*2', '1)'
+    'log(0)', 'unknown(2)', '()', 'sin()', 'sin cos(0)', '1 2', '1+*2', '1)'
   ]) {
     assert.throws(() => calculate(expression), Error, expression);
   }
@@ -66,4 +66,7 @@ test('preserva resultados finitos, notação científica e operações encadeada
   assert.equal(calculate('2.'), 2);
   assert.equal(calculate('.5+0.5'), 1);
   assert.equal(calculate('sqrt(cbrt(729))'), 3);
+  assert.equal(calculate('--2'), 2);
+  assert.equal(calculate('2*-3'), -6);
+  closeTo(calculate('sin(cos(0))'), Math.sin(1));
 });
