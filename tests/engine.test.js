@@ -35,7 +35,7 @@ test('funções científicas e constantes', () => {
 
 test('rejeita entradas e expressões malformadas', () => {
   for (const expression of ['', '1+', '*2', '1..2', '1/0', '2(3)', '(2+3', 'sqrt(-1)', 'log(0)', 'unknown(2)']) {
-    assert.throws(() => calculate(expression), undefined, expression);
+    assert.throws(() => calculate(expression), Error, expression);
   }
 });
 
