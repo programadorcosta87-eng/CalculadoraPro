@@ -7,19 +7,27 @@ const keypad = document.getElementById('keypad');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
-  { label: 'C', type: 'accent', action: 'clear', aria: 'Limpar expressão' },
-  { label: 'DEL', type: 'utility', action: 'delete', aria: 'Apagar último caractere' },
+  { label: 'C', type: 'accent', aria: 'Limpar expressão' },
+  { label: 'DEL', type: 'utility', aria: 'Apagar último caractere' },
   { label: '(', type: 'utility' },
   { label: ')', type: 'utility' },
   { label: '7' }, { label: '8' }, { label: '9' }, { label: '/', type: 'operator' },
   { label: '4' }, { label: '5' }, { label: '6' }, { label: '*', type: 'operator' },
   { label: '1' }, { label: '2' }, { label: '3' }, { label: '-', type: 'operator' },
-  { label: '0' }, { label: '.' }, { label: '=', type: 'equals', action: 'equals' }, { label: '+', type: 'operator' },
-  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'sqrt', type: 'utility' }, { label: 'pi', type: 'utility' },
-  { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'log', type: 'utility' },
-  { label: 'ln', type: 'utility' }, { label: 'abs', type: 'utility' }, { label: 'cbrt', type: 'utility' }, { label: 'fact', type: 'utility' },
-  { label: 'Clear Hist', type: 'utility wide-label', action: 'clear-history', aria: 'Limpar histórico' }
+  { label: '0' }, { label: '.' }, { label: '=', type: 'equals' }, { label: '+', type: 'operator' },
+  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'sqrt', type: 'utility' }, { label: 'cbrt', type: 'utility' },
+  { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'asin', type: 'utility' },
+  { label: 'acos', type: 'utility' }, { label: 'atan', type: 'utility' }, { label: 'log', type: 'utility' }, { label: 'ln', type: 'utility' },
+  { label: 'abs', type: 'utility' }, { label: 'fact', type: 'utility' }, { label: 'sinh', type: 'utility' }, { label: 'cosh', type: 'utility' },
+  { label: 'tanh', type: 'utility' }, { label: 'pi', type: 'utility' }, { label: 'e', type: 'utility' },
+  { label: 'Clear Hist', type: 'utility wide-label', aria: 'Limpar histórico' }
 ];
+
+const FUNCTIONS = new Set([
+  'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
+  'sinh', 'cosh', 'tanh', 'log', 'ln', 'sqrt',
+  'cbrt', 'abs', 'fact'
+]);
 
 let currentExpression = '';
 let justCalculated = false;
@@ -27,13 +35,9 @@ let justCalculated = false;
 function renderResult(value) {
   displayResult.textContent = String(value);
   const length = displayResult.textContent.length;
-  displayResult.style.fontSize = length > 48
-    ? 'clamp(.72rem, 3.2vw, 1rem)'
-    : length > 28
-      ? 'clamp(.9rem, 4vw, 1.25rem)'
-      : length > 16
-        ? 'clamp(1.1rem, 5.2vw, 1.65rem)'
-        : 'clamp(1.35rem, 7vw, 2.35rem)';
+  displayResult.classList.toggle('result--compact', length > 48);
+  displayResult.classList.toggle('result--small', length > 28 && length <= 48);
+  displayResult.classList.toggle('result--medium', length > 16 && length <= 28);
 }
 
 function renderExpression() {
@@ -51,17 +55,16 @@ function clearExpression() {
   currentExpression = '';
   justCalculated = false;
   renderExpression();
-  displayExpression.textContent = '';
 }
 
 function appendInput(value) {
   if (currentExpression.length >= MAX_EXPRESSION_LENGTH) {
-    renderResult('Limite atingido');
+    renderResult('Limite de expressão atingido');
     return;
   }
 
-  const isFunction = ['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'cbrt', 'fact'].includes(value);
-  if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi')) {
+  const isFunction = FUNCTIONS.has(value);
+  if (justCalculated && (/^[0-9.]$/.test(value) || isFunction || value === 'pi' || value === 'e')) {
     currentExpression = '';
   }
   justCalculated = false;
@@ -88,9 +91,8 @@ function handleInput(value) {
   if (value === '=') {
     try {
       const result = calculate(currentExpression);
-      const resultText = String(result);
       addEntry(currentExpression, result);
-      currentExpression = resultText;
+      currentExpression = String(result);
       justCalculated = true;
       renderExpression();
       updateHistoryDisplay();
@@ -104,7 +106,7 @@ function handleInput(value) {
   appendInput(value);
 }
 
-buttons.forEach((item) => {
+for (const item of buttons) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = item.label;
@@ -112,7 +114,7 @@ buttons.forEach((item) => {
   if (item.type) item.type.split(' ').forEach((className) => button.classList.add(className));
   button.addEventListener('click', () => handleInput(item.label));
   keypad.appendChild(button);
-});
+}
 
 document.addEventListener('keydown', (event) => {
   const target = event.target;
