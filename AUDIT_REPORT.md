@@ -13,7 +13,7 @@ Revisão estática de HTML, CSS, JavaScript, tokenizer, parser, motor matemátic
 - Cabeçalhos de segurança configurados em `vercel.json`.
 - Testes automatizados para engine, tokenizer, parser e histórico; CI via GitHub Actions.
 
-## Como reproduzir a validação
+## Resultado da validação automatizada\n- GitHub Actions, execução **#43**, commit `78d50b4b0ef561826aaa5368038762bf1294fb53`: **sucesso**; todos os passos, incluindo `npm test`, concluídos.\n- A execução #42 no mesmo commit também concluiu com sucesso.\n- Preview Vercel para o commit `78d50b4b0ef561826aaa5368038762bf1294fb53`: **READY**. Os arquivos HTML, JavaScript, CSS e cabeçalhos foram servidos com HTTP 200.\n- A inspeção automatizada de recursos estáticos não equivale a um teste de interação em navegador real; esse teste manual permanece pendente.\n\n## Como reproduzir a validação
 Use Node.js 20 ou superior e execute:
 
 ```bash
