@@ -15,7 +15,9 @@ A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla pr
 - `+`, `-`, `*`, `/`: operações aritméticas.
 - `%`: resto da divisão (módulo), não porcentagem.
 - `^`: potência, associativa à direita.
-- Trigonometria: radianos (RAD).
+- Trigonometria: modo RAD (radianos) por padrão ou DEG (graus), selecionável no visor.
+- Funções inversas (`asin`, `acos`, `atan`) retornam o resultado na unidade angular selecionada.
+- Funções hiperbólicas continuam usando seus argumentos matemáticos usuais, sem conversão angular.
 
 ## Domínios
 - Divisão e módulo por zero são rejeitados.
