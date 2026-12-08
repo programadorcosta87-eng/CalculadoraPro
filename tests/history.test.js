@@ -37,8 +37,14 @@ test('armazenamento indisponível não derruba a aplicação', () => {
     configurable: true,
     get() { throw new Error('storage blocked'); },
   });
-  assert.doesNotThrow(() => getEntries());
-  assert.doesNotThrow(() => clearHistory());
-  assert.doesNotThrow(() => addEntry('4+4', 8));
-  delete globalThis.localStorage;
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  try {
+    assert.doesNotThrow(() => getEntries());
+    assert.doesNotThrow(() => clearHistory());
+    assert.doesNotThrow(() => addEntry('4+4', 8));
+  } finally {
+    console.error = originalConsoleError;
+    delete globalThis.localStorage;
+  }
 });
