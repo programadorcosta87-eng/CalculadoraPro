@@ -22,18 +22,33 @@ export function tokenize(expression) {
 
   while (i < expression.length) {
     const char = expression[i];
-    if (/\s/.test(char)) { i++; continue; }
+    if (/\\s/.test(char)) { i++; continue; }
 
-    if (/\d/.test(char) || char === '.') {
+    if (/\\d/.test(char) || char === '.') {
       const start = i;
       let dots = 0;
-      while (i < expression.length && /[\d.]/.test(expression[i])) {
+      while (i < expression.length && /[\\d.]/.test(expression[i])) {
         if (expression[i] === '.') dots++;
         i++;
       }
+
+      // Notação científica permite continuar operações após resultados como 1e-7.
+      if (expression[i] === 'e' || expression[i] === 'E') {
+        i++;
+        if (expression[i] === '+' || expression[i] === '-') i++;
+        const exponentStart = i;
+        while (i < expression.length && /\\d/.test(expression[i])) i++;
+        if (i === exponentStart) throw new Error('Expoente numérico inválido');
+      }
+
       const value = expression.slice(start, i);
-      if (dots > 1 || value === '.' || value.length > 20 || !/^\d*\.?\d+$/.test(value)) {
-        throw new Error('Número inválido');
+      if (
+        dots > 1 ||
+        value.length > 24 ||
+        !/^\\d*\\.?\\d+(?:[eE][+-]?\\d+)?$/.test(value) ||
+        !Number.isFinite(Number(value))
+      ) {
+        throw new Error('Número inválido ou fora dos limites');
       }
       tokens.push({ type: TokenType.NUMBER, value });
       continue;
