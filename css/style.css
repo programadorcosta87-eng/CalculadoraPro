@@ -234,3 +234,9 @@ button.wide-label { font-size: clamp(.62rem, 2.7vw, .78rem); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Tamanhos do visor aplicados por classes para respeitar a Content Security Policy. */
+.result--medium { font-size: clamp(1.1rem, 5.2vw, 1.65rem); }
+.result--small { font-size: clamp(.9rem, 4vw, 1.25rem); }
+.result--compact { font-size: clamp(.72rem, 3.2vw, 1rem); }
