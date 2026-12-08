@@ -62,7 +62,11 @@ function isValidHistoryItem(item) {
 }
 
 export function clearHistory() {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {
+    console.error('Falha ao limpar o histórico', e);
+  }
 }
 
 /**
