@@ -67,12 +67,13 @@ function appendInput(value) {
 
   const previousIsValue = /(?:\d|\)|pi|e)$/.test(currentExpression);
   const previousEndsWithDigit = /\d$/.test(currentExpression);
-  const startsValue = startsNewExpression;
-  const implicitMultiply = previousIsValue && startsValue &&
+  const implicitMultiply = previousIsValue && startsNewExpression &&
     (!previousEndsWithDigit || isFunction || value === 'pi' || value === 'e' || value === '(');
 
   let addition = (implicitMultiply ? '*' : '') + (isFunction ? value + '(' : value);
-  if (value === '.' && (!currentExpression || /[+\\-*/%^ (]$/.test(currentExpression))) {
+  const previousCharacter = currentExpression.slice(-1);
+  const needsLeadingZero = !currentExpression || ['+', '-', '*', '/', '%', '^', '('].includes(previousCharacter);
+  if (value === '.' && (implicitMultiply || needsLeadingZero)) {
     addition = (implicitMultiply ? '*0.' : '0.');
   }
 
