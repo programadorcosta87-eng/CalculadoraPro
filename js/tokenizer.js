@@ -32,7 +32,6 @@ export function tokenize(expression) {
         i++;
       }
 
-      // Notação científica permite continuar operações após resultados como 1e-7.
       if (expression[i] === 'e' || expression[i] === 'E') {
         i++;
         if (expression[i] === '+' || expression[i] === '-') i++;
@@ -45,7 +44,7 @@ export function tokenize(expression) {
       if (
         dots > 1 ||
         value.length > 24 ||
-        !/^\d*\.?\d+(?:[eE][+-]?\d+)?$/.test(value) ||
+        !/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value) ||
         !Number.isFinite(Number(value))
       ) {
         throw new Error('Número inválido ou fora dos limites');
