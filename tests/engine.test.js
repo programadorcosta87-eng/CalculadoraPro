@@ -31,10 +31,19 @@ test('funções científicas e constantes', () => {
   closeTo(calculate('ln(e)'), 1);
   closeTo(calculate('sin(pi/2)'), 1);
   assert.equal(calculate('abs(-12)'), 12);
+  closeTo(calculate('asin(1)'), Math.PI / 2);
+  assert.equal(calculate('acos(1)'), 0);
+  closeTo(calculate('atan(1)'), Math.PI / 4);
+  assert.equal(calculate('sinh(0)'), 0);
+  assert.equal(calculate('cosh(0)'), 1);
+  assert.equal(calculate('tanh(0)'), 0);
 });
 
 test('rejeita entradas e expressões malformadas', () => {
-  for (const expression of ['', '1+', '*2', '1..2', '1/0', '2(3)', '(2+3', 'sqrt(-1)', 'log(0)', 'unknown(2)']) {
+  for (const expression of [
+    '', '1+', '*2', '1..2', '1/0', '2(3)', '(2+3', 'sqrt(-1)',
+    'log(0)', 'unknown(2)', '()', 'sin()', '1 2', '1+*2', '1)'
+  ]) {
     assert.throws(() => calculate(expression), Error, expression);
   }
 });
