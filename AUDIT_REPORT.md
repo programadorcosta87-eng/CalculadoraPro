@@ -1,25 +1,26 @@
-# Relatório de Auditoria - CALCULADORA PRO
+# Relatório de Auditoria — Calculadora Pro
 
-Este relatório documenta as falhas encontradas e as correções realizadas no projeto CALCULADORA PRO.
+## Escopo revisado
+Interface HTML/CSS/JavaScript, parser, tokenizer, motor matemático, histórico local, cabeçalhos HTTP e fluxo automatizado de testes.
 
-## A. Problemas encontrados
-1. **[Geral]** Estrutura de imports/módulos inconsistente entre `src/main.ts` e o motor matemático.
-2. **[Interface]** Teclado virtual implementado de forma estática, dificultando a manutenção e a acessibilidade.
-3. **[Segurança]** Validação da expressão de entrada insuficiente antes do processamento.
-4. **[Funcionalidade]** Botões de funções científicas integrados, mas a interface não trata o estado do visor corretamente após cálculos complexos.
-5. **[Acessibilidade]** Ausência de `aria-labels` e suporte a teclado físico.
+## Correções aplicadas nesta branch
+- Parser RPN com sinais unários, precedência e potência associativa à direita.
+- Lista permitida de tokens, funções e constantes; validação de entrada, limites e sintaxe.
+- Motor sem `eval`/`Function`, com validação de divisão/módulo por zero, domínios e resultados finitos.
+- Histórico local com validação e tratamento de indisponibilidade do armazenamento.
+- Interface responsiva, teclado físico, botões científicos, acessibilidade básica e visor que não injeta estilos inline (compatível com CSP).
+- Cabeçalhos de segurança mantidos em `vercel.json`.
+- Testes automatizados com Node.js e GitHub Actions.
 
-## B. Correções realizadas
-- (A preencher à medida que as correções forem aplicadas)
+## Testes automatizados
+Execute `npm test` com Node.js 20 ou superior. A suíte cobre operações, sinais, precedência, funções científicas, entradas malformadas, limites e overflow. A execução CI mais recente verificada nesta auditoria concluiu com sucesso.
 
-## C. Testes executados
-- (A preencher)
+## Limitações conhecidas
+- A aritmética usa ponto flutuante IEEE 754; não é um sistema de precisão decimal financeira.
+- Trigonometria opera em radianos.
+- `%` representa resto da divisão.
+- O histórico é armazenado apenas no navegador atual.
+- Não foi possível confirmar inspeção visual em navegador/dispositivos reais nem validar o deploy de preview nesta etapa.
 
-## D. Segurança
-- (A preencher)
-
-## E. Produção
-- (A preencher)
-
-## F. Pendências
-- (A preencher)
+## Estado
+As alterações permanecem na branch de correção e na PR, separadas da branch de produção até a conclusão da validação e revisão final.
