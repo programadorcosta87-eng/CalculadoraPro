@@ -65,6 +65,13 @@ function appendInput(value) {
   // Operadores continuam permitindo encadear o resultado anterior.
   if (justCalculated && startsNewExpression) currentExpression = '';
 
+  // Impede que um mesmo número receba mais de um separador decimal.
+  // A verificação é limitada ao literal numérico no fim da expressão.
+  if (value === '.') {
+    const trailingNumber = currentExpression.match(/[0-9.]+$/)?.[0] ?? '';
+    if (trailingNumber.includes('.')) return;
+  }
+
   const previousIsValue = /(?:\d|\)|pi|e)$/.test(currentExpression);
   const previousEndsWithDigit = /\d$/.test(currentExpression);
   const implicitMultiply = previousIsValue && startsNewExpression &&
