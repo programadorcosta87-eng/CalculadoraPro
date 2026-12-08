@@ -29,14 +29,17 @@ let currentExpression = '';
 
 // Teclado físico
 document.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLElement && event.target.isContentEditable) return;
   const key = event.key;
   if (/[0-9]/.test(key) || ['+', '-', '*', '/', '(', ')', '.', '%', '^'].includes(key)) {
     handleInput(key);
   } else if (key === 'Enter') {
+    event.preventDefault();
     handleInput('=');
   } else if (key === 'Escape') {
     handleInput('C');
   } else if (key === 'Backspace') {
+    event.preventDefault();
     currentExpression = currentExpression.slice(0, -1);
     displayResult.textContent = currentExpression || '0';
   }
