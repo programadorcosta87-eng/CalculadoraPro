@@ -22,12 +22,12 @@ export function tokenize(expression) {
 
   while (i < expression.length) {
     const char = expression[i];
-    if (/\\s/.test(char)) { i++; continue; }
+    if (/\s/.test(char)) { i++; continue; }
 
-    if (/\\d/.test(char) || char === '.') {
+    if (/\d/.test(char) || char === '.') {
       const start = i;
       let dots = 0;
-      while (i < expression.length && /[\\d.]/.test(expression[i])) {
+      while (i < expression.length && /[\d.]/.test(expression[i])) {
         if (expression[i] === '.') dots++;
         i++;
       }
@@ -37,7 +37,7 @@ export function tokenize(expression) {
         i++;
         if (expression[i] === '+' || expression[i] === '-') i++;
         const exponentStart = i;
-        while (i < expression.length && /\\d/.test(expression[i])) i++;
+        while (i < expression.length && /\d/.test(expression[i])) i++;
         if (i === exponentStart) throw new Error('Expoente numérico inválido');
       }
 
@@ -45,7 +45,7 @@ export function tokenize(expression) {
       if (
         dots > 1 ||
         value.length > 24 ||
-        !/^\\d*\\.?\\d+(?:[eE][+-]?\\d+)?$/.test(value) ||
+        !/^\d*\.?\d+(?:[eE][+-]?\d+)?$/.test(value) ||
         !Number.isFinite(Number(value))
       ) {
         throw new Error('Número inválido ou fora dos limites');
@@ -69,11 +69,11 @@ export function tokenize(expression) {
       const word = expression.slice(start, i).toLowerCase();
       if (FUNCTIONS.has(word)) tokens.push({ type: TokenType.FUNCTION, value: word });
       else if (CONSTANTS.has(word)) tokens.push({ type: TokenType.CONSTANT, value: word });
-      else throw new Error(`Token desconhecido: ${word}`);
+      else throw new Error(\`Token desconhecido: \${word}\`);
       continue;
     }
 
-    throw new Error(`Caractere inválido: ${char}`);
+    throw new Error(\`Caractere inválido: \${char}\`);
   }
   return tokens;
 }
