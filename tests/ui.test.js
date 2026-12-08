@@ -144,3 +144,10 @@ test('ignora separadores decimais duplicados no mesmo número', () => {
   click('=');
   assert.equal(elements.result.textContent, String(2 ** 1.25));
 });
+
+test('nomes acessíveis dos botões preservam o texto visível', () => {
+  for (const button of elements.keypad.children) {
+    assert.ok(button.attributes['aria-label'].includes(button.textContent),
+      `O nome acessível deve incluir o texto visível: ${button.textContent}`);
+  }
+});
