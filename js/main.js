@@ -7,7 +7,7 @@ const keypad = document.getElementById('keypad');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
-  { label: 'C', type: 'accent', aria: 'Limpar expressão' },
+  { label: 'C', type: 'accent', aria: 'C — limpar expressão' },
   { label: 'DEL', type: 'utility', aria: 'DEL — apagar último caractere' },
   { label: '(', type: 'utility' },
   { label: ')', type: 'utility' },
