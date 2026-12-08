@@ -58,6 +58,6 @@ test('rejeita entradas excessivas e tokens inválidos', () => {
 
 test('preserva resultados finitos e operações encadeadas', () => {
   closeTo(calculate('0.5+0.25*2'), 1);
-  closeTo(calculate('2^(1+2)'), 8);
+  closeTo(calculate('2^(1+2)'), 8);\n  closeTo(calculate('1e-7+1'), 1.0000001);\n  assert.equal(calculate('1e+21/1e+21'), 1);\n  assert.throws(() => calculate('1e'));
   assert.equal(calculate('tan(0)'), 0);
 });
