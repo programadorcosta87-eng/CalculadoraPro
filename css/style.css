@@ -192,10 +192,10 @@ button.operator {
 button.accent {
   color: #fff;
   border-color: rgba(120, 171, 255, .55);
-  background: linear-gradient(145deg, #4b8dff, #2864d8);
+  background: linear-gradient(145deg, #2864d8, #2457c5);
   box-shadow: 0 5px 14px rgba(35, 99, 220, .2);
 }
-button.accent:hover { background: linear-gradient(145deg, #68a0ff, #3474eb); }
+button.accent:hover { background: linear-gradient(145deg, #255dc9, #1e4bb0); }
 button.equals {
   color: #061622;
   border-color: rgba(80, 216, 208, .6);
