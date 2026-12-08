@@ -23,6 +23,7 @@ A suíte nativa `node:test` cobre:
 - Histórico local, validação de dados, limite de entradas e indisponibilidade de armazenamento.
 - Simulação de botões, teclado físico, apagar, limpar, histórico, início de novas contas, decimais e multiplicação implícita na interface.
 - Nomes acessíveis dos botões e semântica ARIA dos elementos de status.
+- Alternância de unidades angulares, reutilização do último resultado e operações de memória.
 
 Execute com Node.js 22 ou superior:
 
@@ -33,8 +34,8 @@ npm test
 O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e em pull requests para `master`.
 
 ## Validação adicional em navegador e acessibilidade (08/12/2026)
-- Clone isolado da branch testado com Node.js 24.22.3: 17 testes aprovados, 0 falhas.
-- Chromium headless executado em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal e com os 40 botões renderizados e sem erros JavaScript no console.
+- Clone isolado da versão anterior da branch testado com Node.js 24.22.3: 17 testes aprovados, 0 falhas. A suíte foi ampliada posteriormente; consulte o resultado da CI do commit mais recente.
+- Chromium headless executado na versão anterior em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal e sem erros JavaScript no console. A versão atual passou a renderizar 45 botões; a nova validação visual completa ainda está pendente.
 - Testes por toque simulado em viewport móvel: 15 funções científicas, constantes, potência associativa à direita, sinais unários, multiplicação implícita, decimais, histórico após recarregar e tratamento de entradas inválidas.
 - `npm audit --omit=dev`: zero vulnerabilidades reportadas; o projeto não declara dependências de runtime.
 - Testes de segurança no navegador: armazenamento local indisponível sem derrubar a página; conteúdo HTML malicioso gravado no histórico é exibido como texto, sem criar elementos HTML nem executar script; nenhuma requisição externa iniciada pela aplicação.
@@ -44,7 +45,7 @@ O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e e
 
 ## Limitações e validações ainda necessárias
 - A aritmética usa ponto flutuante IEEE 754; não é adequada para cálculos financeiros que exijam precisão decimal.
-- Trigonometria em radianos.
+- Trigonometria usa RAD como padrão, com alternância RAD/DEG para funções trigonométricas diretas e inversas.
 - `%` significa resto da divisão, não porcentagem.
 - O histórico fica apenas no armazenamento local do navegador.
 - A validação em Chromium headless com emulação de toque não substitui testes em aparelho físico, navegadores adicionais e leitores de tela (TalkBack/VoiceOver).
@@ -61,3 +62,13 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Tecla ANS para inserir o último resultado na expressão atual.
 - Botão de modo angular com nome acessível dinâmico e estado `aria-pressed`.
 - Testes automatizados adicionais para conversões angulares e reutilização do último resultado. A execução inicial da CI identificou um erro de sintaxe na expressão regular da nova tecla ANS; corrigido antes da próxima execução.
+
+
+## Melhorias visuais e funcionais — memória de cálculo (08/12/2026)
+- Adicionadas as teclas MC, MR, M+ e M-.
+- M+ e M- armazenam o resultado atual ou avaliam a expressão em edição, respeitando a unidade angular selecionada.
+- MR insere o valor armazenado na expressão com multiplicação implícita quando necessário; MC limpa a memória.
+- Indicador M no visor informa de forma acessível quando há valor armazenado. A memória é mantida apenas durante a sessão atual e não é gravada no armazenamento local.
+- Ajustes visuais para distinguir as teclas de memória e preservar a legibilidade em telas estreitas.
+- Teste de interface adicionado para armazenar, recuperar, subtrair, limpar e consultar memória vazia.
+- CI do commit `5bd3c6a205b06e96b4dd4ff6ba52ad91ca46c308`: workflow `Tests` concluído com sucesso. A validação visual em navegador e a atualização do preview ainda precisam ser confirmadas.
