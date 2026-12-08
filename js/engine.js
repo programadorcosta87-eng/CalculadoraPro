@@ -14,7 +14,11 @@ const MATH_FUNCTIONS = {
   },
   log: (v) => { if (v <= 0) throw new Error('Domínio inválido: logaritmo'); return Math.log10(v); },
   ln: (v) => { if (v <= 0) throw new Error('Domínio inválido: logaritmo natural'); return Math.log(v); },
-  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  sin: Math.sin, cos: Math.cos,
+  tan: (v) => {
+    if (Math.abs(Math.cos(v)) < 1e-15) throw new Error('Tangente indefinida neste ângulo');
+    return Math.tan(v);
+  },
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   abs: Math.abs, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
 };
