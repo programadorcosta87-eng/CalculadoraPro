@@ -70,3 +70,44 @@ test('preserva resultados finitos, notação científica e operações encadeada
   assert.equal(calculate('2*-3'), -6);
   closeTo(calculate('sin(cos(0))'), Math.sin(1));
 });
+
+
+test('cobre todos os grupos de funções e limites matemáticos', () => {
+  assert.equal(calculate('sqrt(0)'), 0);
+  assert.equal(calculate('cbrt(-8)'), -2);
+  assert.equal(calculate('fact(0)'), 1);
+  assert.equal(calculate('fact(1)'), 1);
+  assert.ok(Number.isFinite(calculate('fact(170)')));
+  assert.equal(calculate('sin(0)'), 0);
+  assert.equal(calculate('cos(0)'), 1);
+  closeTo(calculate('tan(pi/4)'), 1);
+  closeTo(calculate('asin(-1)'), -Math.PI / 2);
+  closeTo(calculate('acos(-1)'), Math.PI);
+  closeTo(calculate('atan(-1)'), -Math.PI / 4);
+  assert.equal(calculate('abs(-0)'), 0);
+  assert.equal(calculate('sinh(1)'), Math.sinh(1));
+  assert.equal(calculate('cosh(1)'), Math.cosh(1));
+  assert.equal(calculate('tanh(1)'), Math.tanh(1));
+  assert.equal(calculate('log(1)'), 0);
+  assert.equal(calculate('ln(1)'), 0);
+});
+
+test('rejeita combinações sintáticas ambíguas e domínios inválidos', () => {
+  for (const expression of [
+    '1+', '+', '-', '1**2', '1//2', '1+()', '(1+)', 'sin(1 2)',
+    'pi e', '2sin(0)', 'sin(0)cos(0)', '2(3)', 'sqrt(-0.1)',
+    'asin(2)', 'acos(-2)', 'fact(1.5)', 'fact(-1)', 'tan(pi/2)',
+    '1e309', '1e-'
+  ]) {
+    assert.throws(() => calculate(expression), Error, expression);
+  }
+});
+
+test('multiplicação implícita e notação científica funcionam quando explícitas', () => {
+  assert.equal(calculate('2*pi'), 2 * Math.PI);
+  assert.equal(calculate('2*(3+4)'), 14);
+  assert.equal(calculate('(2+3)*(4+5)'), 45);
+  assert.equal(calculate('2*sin(0)'), 0);
+  assert.equal(calculate('1.25e2+5'), 130);
+  assert.equal(calculate('1e-3*1000'), 1);
+});
