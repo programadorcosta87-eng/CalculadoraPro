@@ -54,3 +54,10 @@ O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e e
 
 ## Estado e publicação
 Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`. A `master` e a produção permanecem inalteradas até a revisão e integração explícitas da pull request. Não declarar o projeto 100% validado antes da conclusão da CI do commit final e dos testes manuais em navegador/dispositivo real.
+
+
+## Funcionalidades adicionais antes da publicação
+- Alternância RAD/DEG no visor, aplicada às funções trigonométricas diretas e inversas; modo RAD permanece como padrão.
+- Tecla ANS para inserir o último resultado na expressão atual.
+- Botão de modo angular com nome acessível dinâmico e estado `aria-pressed`.
+- Testes automatizados adicionais para conversões angulares e reutilização do último resultado. A execução inicial da CI identificou um erro de sintaxe na expressão regular da nova tecla ANS; corrigido antes da próxima execução.
