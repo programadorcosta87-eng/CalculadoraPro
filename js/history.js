@@ -57,7 +57,9 @@ function isValidHistoryItem(item) {
     typeof item.expression === 'string' &&
     item.expression.length <= 1000 &&
     typeof item.result === 'number' &&
-    typeof item.timestamp === 'number'
+    Number.isFinite(item.result) &&
+    typeof item.timestamp === 'number' &&
+    Number.isFinite(item.timestamp)
   );
 }
 
