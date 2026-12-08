@@ -24,7 +24,23 @@ const MATH_FUNCTIONS = {
 };
 const CONSTANTS = { pi: Math.PI, e: Math.E };
 
-export function calculate(expression) {
+export function calculate(expression, { angleMode = 'RAD' } = {}) {
+  if (angleMode !== 'RAD' && angleMode !== 'DEG') throw new Error('Modo angular inválido');
+  const toRadians = (value) => angleMode === 'DEG' ? value * Math.PI / 180 : value;
+  const fromRadians = (value) => angleMode === 'DEG' ? value * 180 / Math.PI : value;
+  const functions = {
+    ...MATH_FUNCTIONS,
+    sin: (value) => Math.sin(toRadians(value)),
+    cos: (value) => Math.cos(toRadians(value)),
+    tan: (value) => {
+      const radians = toRadians(value);
+      if (Math.abs(Math.cos(radians)) < 1e-15) throw new Error('Tangente indefinida neste ângulo');
+      return Math.tan(radians);
+    },
+    asin: (value) => fromRadians(Math.asin(value)),
+    acos: (value) => fromRadians(Math.acos(value)),
+    atan: (value) => fromRadians(Math.atan(value)),
+  };
   const rpn = parse(tokenize(expression));
   const stack = [];
 
@@ -65,7 +81,7 @@ export function calculate(expression) {
       stack.push(result);
     } else if (token.type === TokenType.FUNCTION) {
       if (stack.length < 1) throw new Error('Função sem argumento');
-      const fn = MATH_FUNCTIONS[token.value];
+      const fn = functions[token.value];
       if (!fn) throw new Error('Função desconhecida');
       const result = fn(stack.pop());
       if (!Number.isFinite(result)) throw new Error('Resultado inválido ou fora dos limites');

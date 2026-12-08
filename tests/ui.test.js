@@ -26,6 +26,7 @@ const elements = {
   history: new FakeElement(),
   result: new FakeElement(),
   keypad: new FakeElement('SECTION'),
+  'angle-toggle': new FakeElement('BUTTON'),
 };
 const documentListeners = {};
 globalThis.HTMLElement = FakeElement;
@@ -49,7 +50,7 @@ function click(label) {
 }
 
 test('renderiza todos os botões e executa sequência por toque', () => {
-  assert.equal(elements.keypad.children.length, 40);
+  assert.equal(elements.keypad.children.length, 41);
   assert.ok(elements.keypad.children.every((button) => button.tagName === 'BUTTON'));
   click('2');
   click('=');
@@ -150,4 +151,23 @@ test('nomes acessíveis dos botões preservam o texto visível', () => {
     assert.ok(button.attributes['aria-label'].includes(button.textContent),
       `O nome acessível deve incluir o texto visível: ${button.textContent}`);
   }
+});
+
+
+test('alterna graus e radianos com resultado trigonométrico correto', () => {
+  click('C'); click('sin'); click('9'); click('0'); click(')'); click('=');
+  assert.ok(Math.abs(Number(elements.result.textContent) - Math.sin(90)) < 1e-12);
+  elements['angle-toggle'].listeners.click();
+  assert.equal(elements['angle-toggle'].textContent, 'DEG');
+  click('C'); click('sin'); click('9'); click('0'); click(')'); click('=');
+  assert.ok(Math.abs(Number(elements.result.textContent) - 1) < 1e-12);
+  assert.equal(elements['angle-toggle'].attributes['aria-pressed'], 'true');
+  elements['angle-toggle'].listeners.click();
+  assert.equal(elements['angle-toggle'].textContent, 'RAD');
+});
+
+test('ANS reutiliza o último resultado sem concatenar incorretamente', () => {
+  click('C'); click('4'); click('+'); click('6'); click('=');
+  click('C'); click('2'); click('+'); click('ANS'); click('=');
+  assert.equal(elements.result.textContent, '12');
 });

@@ -111,3 +111,14 @@ test('multiplicação implícita e notação científica funcionam quando explí
   assert.equal(calculate('1.25e2+5'), 130);
   assert.equal(calculate('1e-3*1000'), 1);
 });
+
+
+test('modo angular em graus converte funções diretas e inversas', () => {
+  closeTo(calculate('sin(90)', { angleMode: 'DEG' }), 1);
+  closeTo(calculate('cos(180)', { angleMode: 'DEG' }), -1);
+  closeTo(calculate('tan(45)', { angleMode: 'DEG' }), 1);
+  closeTo(calculate('asin(1)', { angleMode: 'DEG' }), 90);
+  closeTo(calculate('acos(0)', { angleMode: 'DEG' }), 90);
+  closeTo(calculate('atan(1)', { angleMode: 'DEG' }), 45);
+  assert.throws(() => calculate('sin(1)', { angleMode: 'GRAD' }), /Modo angular inválido/);
+});

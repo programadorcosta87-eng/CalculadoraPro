@@ -4,6 +4,7 @@ import { addEntry, getEntries, clearHistory } from './history.js';
 const displayExpression = document.getElementById('history');
 const displayResult = document.getElementById('result');
 const keypad = document.getElementById('keypad');
+const angleToggle = document.getElementById('angle-toggle');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
@@ -15,7 +16,7 @@ const buttons = [
   { label: '4' }, { label: '5' }, { label: '6' }, { label: '*', type: 'operator' },
   { label: '1' }, { label: '2' }, { label: '3' }, { label: '-', type: 'operator' },
   { label: '0' }, { label: '.' }, { label: '=', type: 'equals' }, { label: '+', type: 'operator' },
-  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'sqrt', type: 'utility' }, { label: 'cbrt', type: 'utility' },
+  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'ANS', type: 'utility' }, { label: 'sqrt', type: 'utility' },
   { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'asin', type: 'utility' },
   { label: 'acos', type: 'utility' }, { label: 'atan', type: 'utility' }, { label: 'log', type: 'utility' }, { label: 'ln', type: 'utility' },
   { label: 'abs', type: 'utility' }, { label: 'fact', type: 'utility' }, { label: 'sinh', type: 'utility' }, { label: 'cosh', type: 'utility' },
@@ -31,6 +32,14 @@ const FUNCTIONS = new Set([
 
 let currentExpression = '';
 let justCalculated = false;
+let angleMode = 'RAD';
+let lastAnswer = 0;
+
+function updateAngleMode() {
+  angleToggle.textContent = angleMode;
+  angleToggle.setAttribute('aria-label', `Alternar unidade angular; modo atual: ${angleMode === 'RAD' ? 'radianos' : 'graus'}`);
+  angleToggle.setAttribute('aria-pressed', String(angleMode === 'DEG'));
+}
 
 function renderResult(value) {
   displayResult.textContent = String(value);
@@ -105,6 +114,20 @@ function handleInput(value) {
     renderExpression();
     return;
   }
+  if (value === 'ANS') {
+    if (justCalculated) currentExpression = '';
+    const literal = `(${String(lastAnswer)})`;
+    const previousIsValue = /(?:\\d|\\)|pi|e)$/.test(currentExpression);
+    const addition = (previousIsValue ? '*' : '') + literal;
+    if (currentExpression.length + addition.length > MAX_EXPRESSION_LENGTH) {
+      renderResult('Limite de expressão atingido');
+      return;
+    }
+    currentExpression += addition;
+    justCalculated = false;
+    renderExpression();
+    return;
+  }
   if (value === 'Clear Hist') {
     clearHistory();
     updateHistoryDisplay();
@@ -112,7 +135,8 @@ function handleInput(value) {
   }
   if (value === '=') {
     try {
-      const result = calculate(currentExpression);
+      const result = calculate(currentExpression, { angleMode });
+      lastAnswer = result;
       addEntry(currentExpression, result);
       currentExpression = String(result);
       justCalculated = true;
@@ -138,6 +162,11 @@ for (const item of buttons) {
   keypad.appendChild(button);
 }
 
+angleToggle.addEventListener('click', () => {
+  angleMode = angleMode === 'RAD' ? 'DEG' : 'RAD';
+  updateAngleMode();
+});
+
 document.addEventListener('keydown', (event) => {
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
@@ -159,4 +188,5 @@ document.addEventListener('keydown', (event) => {
 });
 
 renderResult('0');
+updateAngleMode();
 updateHistoryDisplay();

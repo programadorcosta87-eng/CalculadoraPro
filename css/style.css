@@ -119,7 +119,14 @@ h1 span { color: #76aaff; }
   color: var(--cyan);
   font: 500 .58rem var(--mono);
   letter-spacing: .08em;
+  font: 700 .62rem var(--mono);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
 }
+.display-mode:hover { background: rgba(80, 216, 208, .12); border-color: rgba(80, 216, 208, .5); }
+.display-mode:focus-visible { outline: 3px solid #8db8ff; outline-offset: 3px; }
+.display-mode:active { transform: scale(.96); }
 .history {
   width: 100%;
   min-width: 0;
@@ -240,3 +247,8 @@ button.wide-label { font-size: clamp(.62rem, 2.7vw, .78rem); }
 .result--medium { font-size: clamp(1.1rem, 5.2vw, 1.65rem); }
 .result--small { font-size: clamp(.9rem, 4vw, 1.25rem); }
 .result--compact { font-size: clamp(.72rem, 3.2vw, 1rem); }
+
+
+/* Ajustes dos controles científicos e do seletor angular. */
+button.utility { font-weight: 650; }
+@media (min-width: 430px) { .calculator { padding: 25px; } .keypad { gap: 10px; } }
