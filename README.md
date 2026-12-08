@@ -8,7 +8,8 @@ Calculadora científica para navegador, com interface responsiva, operações ar
 - Operações: adição, subtração, multiplicação, divisão, resto e potência.
 - Parênteses e sinais unários.
 - Funções: raiz quadrada e cúbica, fatorial, logaritmos, trigonométricas, trigonométricas inversas, hiperbólicas e valor absoluto.
-- Constantes `pi` e `e`; trigonometria em radianos.
+- Constantes `pi` e `e`; alternância trigonométrica entre graus (DEG) e radianos (RAD).
+- Tecla `ANS` para reutilizar o último resultado em uma nova expressão ou operação encadeada.
 - Teclado na tela e entrada por teclado físico.
 - Histórico recente salvo localmente no navegador.
 - Parser próprio: a entrada não é executada com `eval` ou `Function`.
