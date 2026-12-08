@@ -122,3 +122,25 @@ test('teclado físico calcula, apaga e ignora campos de texto', () => {
   assert.equal(prevented, false);
   assert.equal(elements.result.textContent, '4');
 });
+
+test('ignora separadores decimais duplicados no mesmo número', () => {
+  click('C');
+  click('1');
+  click('.');
+  click('2');
+  click('.');
+  click('3');
+  click('=');
+  assert.equal(elements.result.textContent, '1.23');
+
+  click('C');
+  click('2');
+  click('^');
+  click('1');
+  click('.');
+  click('2');
+  click('.');
+  click('5');
+  click('=');
+  assert.equal(elements.result.textContent, String(2 ** 1.25));
+});
