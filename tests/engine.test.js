@@ -28,7 +28,7 @@ test('funções científicas e constantes', () => {
   assert.equal(calculate('cbrt(27)'), 3);
   assert.equal(calculate('fact(5)'), 120);
   assert.equal(calculate('log(100)'), 2);
-  closeTo(calculate('ln(e'), 1);
+  closeTo(calculate('ln(e)'), 1);
   closeTo(calculate('sin(pi/2)'), 1);
   assert.equal(calculate('abs(-12)'), 12);
 });
