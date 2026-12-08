@@ -5,6 +5,7 @@ const displayExpression = document.getElementById('history');
 const displayResult = document.getElementById('result');
 const keypad = document.getElementById('keypad');
 const angleToggle = document.getElementById('angle-toggle');
+const memoryStatus = document.getElementById('memory-status');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
@@ -16,7 +17,9 @@ const buttons = [
   { label: '4' }, { label: '5' }, { label: '6' }, { label: '*', type: 'operator' },
   { label: '1' }, { label: '2' }, { label: '3' }, { label: '-', type: 'operator' },
   { label: '0' }, { label: '.' }, { label: '=', type: 'equals' }, { label: '+', type: 'operator' },
-  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'ANS', type: 'utility' }, { label: 'sqrt', type: 'utility' }, { label: 'cbrt', type: 'utility' },
+  { label: '%', type: 'operator' }, { label: '^', type: 'operator' }, { label: 'ANS', type: 'utility' }, { label: 'MC', type: 'memory-key' },
+  { label: 'MR', type: 'memory-key' }, { label: 'M+', type: 'memory-key' }, { label: 'M-', type: 'memory-key' },
+  { label: 'sqrt', type: 'utility' }, { label: 'cbrt', type: 'utility' },
   { label: 'sin', type: 'utility' }, { label: 'cos', type: 'utility' }, { label: 'tan', type: 'utility' }, { label: 'asin', type: 'utility' },
   { label: 'acos', type: 'utility' }, { label: 'atan', type: 'utility' }, { label: 'log', type: 'utility' }, { label: 'ln', type: 'utility' },
   { label: 'abs', type: 'utility' }, { label: 'fact', type: 'utility' }, { label: 'sinh', type: 'utility' }, { label: 'cosh', type: 'utility' },
@@ -34,11 +37,18 @@ let currentExpression = '';
 let justCalculated = false;
 let angleMode = 'RAD';
 let lastAnswer = 0;
+let memoryValue = 0;
+let hasMemory = false;
 
 function updateAngleMode() {
   angleToggle.textContent = angleMode;
   angleToggle.setAttribute('aria-label', `Alternar unidade angular; modo atual: ${angleMode === 'RAD' ? 'radianos' : 'graus'}`);
   angleToggle.setAttribute('aria-pressed', String(angleMode === 'DEG'));
+}
+
+function updateMemoryStatus() {
+  memoryStatus.textContent = hasMemory ? 'M' : '';
+  memoryStatus.setAttribute('aria-label', hasMemory ? 'Memória armazenada' : 'Memória vazia');
 }
 
 function renderResult(value) {
@@ -70,12 +80,8 @@ function appendInput(value) {
   const isFunction = FUNCTIONS.has(value);
   const startsNewExpression = /^[0-9.]$/.test(value) || isFunction || value === 'pi' || value === 'e' || value === '(';
 
-  // Após um resultado, números, constantes, funções e "(" iniciam uma nova conta.
-  // Operadores continuam permitindo encadear o resultado anterior.
   if (justCalculated && startsNewExpression) currentExpression = '';
 
-  // Impede que um mesmo número receba mais de um separador decimal.
-  // A verificação é limitada ao literal numérico no fim da expressão.
   if (value === '.') {
     const trailingNumber = currentExpression.match(/[0-9.]+$/)?.[0] ?? '';
     if (trailingNumber.includes('.')) return;
@@ -103,7 +109,59 @@ function appendInput(value) {
   renderExpression();
 }
 
+function appendStoredValue(value) {
+  if (justCalculated) currentExpression = '';
+  const literal = `(${String(value)})`;
+  const previousIsValue = /(?:[0-9]|\)|pi|e)$/.test(currentExpression);
+  const addition = (previousIsValue ? '*' : '') + literal;
+  if (currentExpression.length + addition.length > MAX_EXPRESSION_LENGTH) {
+    renderResult('Limite de expressão atingido');
+    return;
+  }
+  currentExpression += addition;
+  justCalculated = false;
+  renderExpression();
+}
+
+function handleMemoryAction(action) {
+  if (action === 'MC') {
+    memoryValue = 0;
+    hasMemory = false;
+    updateMemoryStatus();
+    return;
+  }
+  if (action === 'MR') {
+    if (!hasMemory) {
+      renderResult('Memória vazia');
+      return;
+    }
+    appendStoredValue(memoryValue);
+    return;
+  }
+
+  let value = lastAnswer;
+  if (currentExpression && !justCalculated) {
+    try {
+      value = calculate(currentExpression, { angleMode });
+    } catch (error) {
+      renderResult(error instanceof Error ? error.message : 'Expressão inválida');
+      return;
+    }
+  }
+  memoryValue = hasMemory ? memoryValue + (action === 'M+' ? value : -value) : (action === 'M+' ? value : -value);
+  if (!Number.isFinite(memoryValue)) {
+    renderResult('Valor de memória fora dos limites');
+    return;
+  }
+  hasMemory = true;
+  updateMemoryStatus();
+}
+
 function handleInput(value) {
+  if (['MC', 'MR', 'M+', 'M-'].includes(value)) {
+    handleMemoryAction(value);
+    return;
+  }
   if (value === 'C') {
     clearExpression();
     return;
@@ -115,17 +173,7 @@ function handleInput(value) {
     return;
   }
   if (value === 'ANS') {
-    if (justCalculated) currentExpression = '';
-    const literal = `(${String(lastAnswer)})`;
-    const previousIsValue = /(?:[0-9]|\)|pi|e)$/.test(currentExpression);
-    const addition = (previousIsValue ? '*' : '') + literal;
-    if (currentExpression.length + addition.length > MAX_EXPRESSION_LENGTH) {
-      renderResult('Limite de expressão atingido');
-      return;
-    }
-    currentExpression += addition;
-    justCalculated = false;
-    renderExpression();
+    appendStoredValue(lastAnswer);
     return;
   }
   if (value === 'Clear Hist') {
@@ -189,4 +237,5 @@ document.addEventListener('keydown', (event) => {
 
 renderResult('0');
 updateAngleMode();
+updateMemoryStatus();
 updateHistoryDisplay();

@@ -27,6 +27,7 @@ const elements = {
   result: new FakeElement(),
   keypad: new FakeElement('SECTION'),
   'angle-toggle': new FakeElement('BUTTON'),
+  'memory-status': new FakeElement(),
 };
 const documentListeners = {};
 globalThis.HTMLElement = FakeElement;
@@ -50,7 +51,7 @@ function click(label) {
 }
 
 test('renderiza todos os botões e executa sequência por toque', () => {
-  assert.equal(elements.keypad.children.length, 41);
+  assert.equal(elements.keypad.children.length, 45);
   assert.ok(elements.keypad.children.every((button) => button.tagName === 'BUTTON'));
   click('2');
   click('=');
@@ -153,7 +154,6 @@ test('nomes acessíveis dos botões preservam o texto visível', () => {
   }
 });
 
-
 test('alterna graus e radianos com resultado trigonométrico correto', () => {
   click('C'); click('sin'); click('9'); click('0'); click(')'); click('=');
   assert.ok(Math.abs(Number(elements.result.textContent) - Math.sin(90)) < 1e-12);
@@ -170,4 +170,24 @@ test('ANS reutiliza o último resultado sem concatenar incorretamente', () => {
   click('C'); click('4'); click('+'); click('6'); click('=');
   click('C'); click('2'); click('+'); click('ANS'); click('=');
   assert.equal(elements.result.textContent, '12');
+});
+
+test('memória MC, MR, M+ e M- funciona sem alterar o histórico', () => {
+  click('C'); click('8'); click('+'); click('2'); click('=');
+  click('M+');
+  assert.equal(elements['memory-status'].textContent, 'M');
+  assert.equal(elements['memory-status'].attributes['aria-label'], 'Memória armazenada');
+
+  click('C'); click('MR'); click('+'); click('5'); click('=');
+  assert.equal(elements.result.textContent, '15');
+
+  click('M-');
+  click('C'); click('MR'); click('=');
+  assert.equal(elements.result.textContent, '-5');
+
+  click('MC');
+  assert.equal(elements['memory-status'].textContent, '');
+  assert.equal(elements['memory-status'].attributes['aria-label'], 'Memória vazia');
+  click('MR');
+  assert.equal(elements.result.textContent, 'Memória vazia');
 });

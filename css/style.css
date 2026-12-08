@@ -253,3 +253,34 @@ button.wide-label { font-size: clamp(.62rem, 2.7vw, .78rem); }
 /* Ajustes dos controles científicos e do seletor angular. */
 button.utility { font-weight: 650; }
 @media (min-width: 430px) { .calculator { padding: 25px; } .keypad { gap: 10px; } }
+
+
+/* Memória independente do histórico e indicador de estado no visor. */
+.memory-status {
+  min-width: 1.2em;
+  margin-left: auto;
+  color: var(--cyan);
+  font: 800 .66rem var(--mono);
+  text-align: center;
+  letter-spacing: .08em;
+}
+.display-topline { gap: 10px; }
+.display-topline > span:first-child { margin-right: auto; }
+
+/* Teclas de memória com hierarquia visual discreta e consistente. */
+button.memory-key {
+  color: #73ddd5;
+  border-color: rgba(80, 216, 208, .22);
+  background: linear-gradient(155deg, #183b45, #142d3a);
+  font-size: clamp(.72rem, 3vw, .86rem);
+}
+button.memory-key:hover {
+  border-color: rgba(80, 216, 208, .52);
+  background: linear-gradient(155deg, #20515a, #183b48);
+}
+button.memory-key:focus-visible { outline-color: #77e6dd; }
+
+@media (max-width: 360px) {
+  .keypad { gap: 6px; }
+  button.memory-key { font-size: .7rem; }
+}
