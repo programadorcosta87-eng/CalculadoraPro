@@ -113,6 +113,7 @@ h1 span { color: #76aaff; }
   letter-spacing: .15em;
 }
 .display-mode {
+  min-height: 0;
   padding: 3px 7px;
   border: 1px solid rgba(80, 216, 208, .24);
   border-radius: 5px;
