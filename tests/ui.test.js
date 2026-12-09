@@ -33,6 +33,9 @@ const elements = {
   'history-panel': new FakeElement('SECTION'),
   'history-list': new FakeElement('OL'),
   'history-empty': new FakeElement('P'),
+  'copy-expression': new FakeElement('BUTTON'),
+  'copy-result': new FakeElement('BUTTON'),
+  'copy-status': new FakeElement('P'),
 };
 elements['history-panel'].hidden = true;
 const documentListeners = {};
@@ -48,6 +51,12 @@ globalThis.localStorage = {
   setItem(key, value) { storage.set(key, String(value)); },
   removeItem(key) { storage.delete(key); },
 };
+const copied = [];
+Object.defineProperty(globalThis, 'isSecureContext', { configurable: true, value: true });
+Object.defineProperty(globalThis, 'navigator', {
+  configurable: true,
+  value: { clipboard: { async writeText(value) { copied.push(value); } } },
+});
 await import('../js/main.js');
 
 function click(label) {
@@ -225,4 +234,13 @@ test('histórico permite excluir um item sem apagar os demais', () => {
   newestRow.children[1].listeners.click();
   assert.equal(elements['history-toggle'].textContent, 'Histórico (1)');
   assert.equal(elements['history-list'].children[0].children[0].textContent, '2+3 = 5');
+});
+
+
+test('copia expressão e resultado com confirmação acessível', async () => {
+  click('C'); click('1'); click('+'); click('2'); click('=');
+  await elements['copy-expression'].listeners.click();
+  await elements['copy-result'].listeners.click();
+  assert.deepEqual(copied.slice(-2), ['3', '3']);
+  assert.equal(elements['copy-status'].textContent, 'Resultado copiado.');
 });
