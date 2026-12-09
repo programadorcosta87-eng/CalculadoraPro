@@ -98,7 +98,7 @@ test('funções, apagar, limpar e histórico funcionam pela interface', () => {
   click('2');
   click('pi');
   click('=');
-  assert.equal(elements.result.textContent, String(2 * Math.PI));
+  assert.equal(elements.result.textContent, String(Number((2 * Math.PI).toPrecision(15))));
   click('C');
   click('.');
   click('5');
@@ -243,4 +243,12 @@ test('copia expressão e resultado com confirmação acessível', async () => {
   await elements['copy-result'].listeners.click();
   assert.deepEqual(copied.slice(-2), ['1+2', '3']);
   assert.equal(elements['copy-status'].textContent, 'Resultado copiado.');
+});
+
+
+test('exibe resultados decimais sem resíduos binários e mantém cálculo encadeado', () => {
+  click('C'); click('0'); click('.'); click('1'); click('+'); click('0'); click('.'); click('2'); click('=');
+  assert.equal(elements.result.textContent, '0.3');
+  click('+'); click('0'); click('.'); click('1'); click('=');
+  assert.equal(elements.result.textContent, '0.4');
 });
