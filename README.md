@@ -5,7 +5,7 @@ Calculadora científica para navegador, com interface responsiva, operações ar
 **Aplicação:** https://calculadora-pro-dun.vercel.app/
 
 ## Recursos
-- Operações: adição, subtração, multiplicação, divisão, resto e potência.
+- Operações: adição, subtração, multiplicação, divisão, porcentagem e potência.
 - Parênteses e sinais unários.
 - Funções: raiz quadrada e cúbica, fatorial, logaritmos, trigonométricas, trigonométricas inversas, hiperbólicas e valor absoluto.
 - Constantes `pi` e `e`; alternância trigonométrica entre graus (DEG) e radianos (RAD).
@@ -42,7 +42,7 @@ Os testes usam o executor nativo `node:test` e cobrem o motor matemático, token
 - `vercel.json`: cabeçalhos HTTP de segurança.
 
 ## Limitações matemáticas
-Os cálculos usam números de ponto flutuante IEEE 754 (não indicados para contabilidade ou precisão decimal financeira). A trigonometria usa radianos. O operador `%` calcula o resto da divisão, não porcentagem. O histórico pertence ao navegador e dispositivo usados.
+Os cálculos usam números de ponto flutuante IEEE 754 (não indicados para contabilidade ou precisão decimal financeira). A trigonometria usa radianos por padrão, com opção DEG para graus. A tecla `%` aplica porcentagem ao valor anterior (por exemplo, `200*10%` resulta em `20`). O histórico pertence ao navegador e dispositivo usados.
 
 ## Privacidade
 Consulte [PRIVACY.md](PRIVACY.md) para saber quais dados são processados localmente e quais metadados podem ser tratados pela infraestrutura de hospedagem.
