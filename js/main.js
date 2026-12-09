@@ -1,11 +1,15 @@
 import { calculate } from './engine.js';
-import { addEntry, getEntries, clearHistory } from './history.js';
+import { addEntry, getEntries, clearHistory, removeHistoryEntry } from './history.js';
 
 const displayExpression = document.getElementById('history');
 const displayResult = document.getElementById('result');
 const keypad = document.getElementById('keypad');
 const angleToggle = document.getElementById('angle-toggle');
 const memoryStatus = document.getElementById('memory-status');
+const historyToggle = document.getElementById('history-toggle');
+const historyPanel = document.getElementById('history-panel');
+const historyList = document.getElementById('history-list');
+const historyEmpty = document.getElementById('history-empty');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
@@ -65,9 +69,36 @@ function renderExpression() {
 
 function updateHistoryDisplay() {
   const entries = getEntries();
-  displayExpression.textContent = entries.length
-    ? `${entries[0].expression} = ${entries[0].result}`
-    : '';
+  displayExpression.textContent = entries.length ? `${entries[0].expression} = ${entries[0].result}` : '';
+  historyToggle.textContent = `Histórico (${entries.length})`;
+  historyToggle.setAttribute('aria-label', `Histórico: ${entries.length} cálculos salvos`);
+  historyEmpty.hidden = entries.length > 0;
+  historyList.replaceChildren();
+  entries.forEach((entry, index) => {
+    const item = document.createElement('li');
+    item.classList.add('history-item');
+    const recall = document.createElement('button');
+    recall.type = 'button';
+    recall.classList.add('history-recall');
+    recall.textContent = `${entry.expression} = ${entry.result}`;
+    recall.setAttribute('aria-label', `Reutilizar cálculo: ${entry.expression} = ${entry.result}`);
+    recall.addEventListener('click', () => {
+      currentExpression = entry.expression;
+      justCalculated = false;
+      renderExpression();
+      historyPanel.hidden = true;
+      historyToggle.setAttribute('aria-expanded', 'false');
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.classList.add('history-delete');
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Excluir cálculo: ${entry.expression} = ${entry.result}`);
+    remove.addEventListener('click', () => { removeHistoryEntry(index); updateHistoryDisplay(); });
+    item.appendChild(recall);
+    item.appendChild(remove);
+    historyList.appendChild(item);
+  });
 }
 
 function clearExpression() {
@@ -209,6 +240,12 @@ for (const item of buttons) {
   button.addEventListener('click', () => handleInput(item.label));
   keypad.appendChild(button);
 }
+
+historyToggle.addEventListener('click', () => {
+  const opening = historyPanel.hidden;
+  historyPanel.hidden = !opening;
+  historyToggle.setAttribute('aria-expanded', String(opening));
+});
 
 angleToggle.addEventListener('click', () => {
   angleMode = angleMode === 'RAD' ? 'DEG' : 'RAD';

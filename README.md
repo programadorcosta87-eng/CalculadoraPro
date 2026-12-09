@@ -11,7 +11,8 @@ Calculadora científica para navegador, com interface responsiva, operações ar
 - Constantes `pi` e `e`; alternância trigonométrica entre graus (DEG) e radianos (RAD).
 - Tecla `ANS` para reutilizar o último resultado em uma nova expressão ou operação encadeada.
 - Teclado na tela e entrada por teclado físico.
-- Histórico recente salvo localmente no navegador.
+- Histórico local com consulta, reutilização de expressões e exclusão individual dos cálculos.
+- Memória de cálculo da sessão: MC, MR, M+ e M-.
 - Parser próprio: a entrada não é executada com `eval` ou `Function`.
 
 ## Como usar

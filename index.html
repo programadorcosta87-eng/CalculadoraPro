@@ -29,6 +29,14 @@
       <output id="result" class="result" aria-live="polite" aria-atomic="true">0</output>
     </section>
 
+    <section class="history-tools" aria-label="Ferramentas do histórico">
+      <button id="history-toggle" class="history-toggle" type="button" aria-expanded="false" aria-controls="history-panel">Histórico (0)</button>
+    </section>
+    <section id="history-panel" class="history-panel" aria-label="Cálculos anteriores" hidden>
+      <ol id="history-list" class="history-list" aria-label="Lista de cálculos anteriores"></ol>
+      <p id="history-empty" class="history-empty">Seus cálculos recentes aparecerão aqui.</p>
+    </section>
+
     <section class="keypad" id="keypad" aria-label="Teclado da calculadora">
       <!-- Os botões são criados pelo módulo JavaScript. -->
     </section>

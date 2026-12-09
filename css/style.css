@@ -284,3 +284,17 @@ button.memory-key:focus-visible { outline-color: #77e6dd; }
   .keypad { gap: 6px; }
   button.memory-key { font-size: .7rem; }
 }
+
+/* Histórico consultável, com ações explícitas e alvos de toque confortáveis. */
+.history-tools { display: flex; justify-content: flex-end; margin: -7px 0 12px; }
+button.history-toggle { min-height: 34px; padding: 6px 11px; border-radius: 9px; color: #a9c8ff; border: 1px solid rgba(126,171,255,.24); background: rgba(34,57,88,.58); font-size: .7rem; }
+button.history-toggle:hover { border-color: rgba(126,171,255,.55); background: #223b5d; }
+.history-panel { margin: -3px 0 15px; padding: 10px; border: 1px solid rgba(125,158,207,.16); border-radius: 13px; background: rgba(5,12,24,.7); }
+.history-panel[hidden] { display: none; }
+.history-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.history-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; align-items: stretch; }
+button.history-recall { min-height: 42px; padding: 7px 9px; overflow: hidden; color: #dce8fb; border-color: rgba(125,158,207,.12); background: rgba(28,42,64,.76); text-align: left; font: 500 .72rem/1.4 var(--mono); overflow-wrap: anywhere; }
+button.history-delete { min-height: 42px; width: 42px; padding: 4px; color: #ff9b9b; border-color: rgba(255,120,120,.2); background: rgba(80,30,42,.38); font-size: .8rem; }
+.history-empty { margin: 4px 2px; color: var(--muted); font-size: .72rem; text-align: center; }
+.history-empty[hidden] { display: none; }
+@media (max-width: 360px) { .history-panel { padding: 8px; } button.history-recall { font-size: .66rem; } }

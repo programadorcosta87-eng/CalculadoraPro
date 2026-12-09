@@ -18,6 +18,7 @@ class FakeElement {
     };
   }
   appendChild(child) { this.children.push(child); return child; }
+  replaceChildren(...children) { this.children = children; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   setAttribute(name, value) { this.attributes[name] = value; }
 }
@@ -28,6 +29,10 @@ const elements = {
   keypad: new FakeElement('SECTION'),
   'angle-toggle': new FakeElement('BUTTON'),
   'memory-status': new FakeElement(),
+  'history-toggle': new FakeElement('BUTTON'),
+  'history-panel': new FakeElement('SECTION'),
+  'history-list': new FakeElement('OL'),
+  'history-empty': new FakeElement('P'),
 };
 const documentListeners = {};
 globalThis.HTMLElement = FakeElement;
@@ -52,6 +57,7 @@ function click(label) {
 
 test('renderiza todos os botões e executa sequência por toque', () => {
   assert.equal(elements.keypad.children.length, 45);
+  assert.equal(elements['history-panel'].hidden, true);
   assert.ok(elements.keypad.children.every((button) => button.tagName === 'BUTTON'));
   click('2');
   click('=');
@@ -190,4 +196,30 @@ test('memória MC, MR, M+ e M- funciona sem alterar o histórico', () => {
   assert.equal(elements['memory-status'].attributes['aria-label'], 'Memória vazia');
   click('MR');
   assert.equal(elements.result.textContent, 'Memória vazia');
+});
+
+test('histórico abre, recupera expressão e fecha após reutilização', () => {
+  click('C'); click('9'); click('*'); click('7'); click('=');
+  assert.equal(elements['history-toggle'].textContent, 'Histórico (1)');
+  elements['history-toggle'].listeners.click();
+  assert.equal(elements['history-panel'].hidden, false);
+  assert.equal(elements['history-toggle'].attributes['aria-expanded'], 'true');
+  const row = elements['history-list'].children[0];
+  assert.equal(row.children[0].textContent, '9*7 = 63');
+  row.children[0].listeners.click();
+  assert.equal(elements.result.textContent, '9*7');
+  assert.equal(elements['history-panel'].hidden, true);
+  assert.equal(elements['history-toggle'].attributes['aria-expanded'], 'false');
+});
+
+test('histórico permite excluir um item sem apagar os demais', () => {
+  click('C'); click('2'); click('+'); click('3'); click('=');
+  click('C'); click('4'); click('+'); click('5'); click('=');
+  assert.equal(elements['history-toggle'].textContent, 'Histórico (3)');
+  elements['history-toggle'].listeners.click();
+  const newestRow = elements['history-list'].children[0];
+  assert.equal(newestRow.children[0].textContent, '4+5 = 9');
+  newestRow.children[1].listeners.click();
+  assert.equal(elements['history-toggle'].textContent, 'Histórico (2)');
+  assert.equal(elements['history-list'].children[0].children[0].textContent, '2+3 = 5');
 });

@@ -72,3 +72,14 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Ajustes visuais para distinguir as teclas de memória e preservar a legibilidade em telas estreitas.
 - Teste de interface adicionado para armazenar, recuperar, subtrair, limpar e consultar memória vazia.
 - CI do commit `5bd3c6a205b06e96b4dd4ff6ba52ad91ca46c308`: workflow `Tests` concluído com sucesso. A validação visual em navegador e a atualização do preview ainda precisam ser confirmadas.
+
+
+## Histórico interativo — 09/12/2026
+- Painel expansível de histórico com contagem de registros.
+- Cada item pode restaurar a expressão original para edição e novo cálculo.
+- Exclusão individual de registros; a limpeza completa continua disponível.
+- Registros continuam limitados a 10 e validados na leitura do armazenamento local.
+- Ações usam botões com nomes acessíveis e conteúdo inserido por `textContent`.
+- Testes de interface adicionados para abertura, recuperação de expressão, fechamento e exclusão individual.
+- Recursos científicos, tecla ANS e memória MC/MR/M+/M- foram preservados.
+- A validação final será registrada após CI e build do preview.
