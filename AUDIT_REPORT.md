@@ -35,7 +35,7 @@ O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e e
 
 ## Validação adicional em navegador e acessibilidade (08/12/2026)
 - Clone isolado da versão anterior da branch testado com Node.js 24.22.3: 17 testes aprovados, 0 falhas. A suíte foi ampliada posteriormente; consulte o resultado da CI do commit mais recente.
-- Chromium headless executado na versão anterior em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal e sem erros JavaScript no console. A versão atual passou a renderizar 45 botões; a nova validação visual completa ainda está pendente.
+- Chromium headless executado na versão anterior em 9 larguras (280, 320, 360, 375, 390, 414, 768, 1024 e 1280 px): sem overflow horizontal e sem erros JavaScript no console. A versão atual passou a renderizar 45 botões; a validação visual completa dessa nova grade ainda está pendente.
 - Testes por toque simulado em viewport móvel: 15 funções científicas, constantes, potência associativa à direita, sinais unários, multiplicação implícita, decimais, histórico após recarregar e tratamento de entradas inválidas.
 - `npm audit --omit=dev`: zero vulnerabilidades reportadas; o projeto não declara dependências de runtime.
 - Testes de segurança no navegador: armazenamento local indisponível sem derrubar a página; conteúdo HTML malicioso gravado no histórico é exibido como texto, sem criar elementos HTML nem executar script; nenhuma requisição externa iniciada pela aplicação.
