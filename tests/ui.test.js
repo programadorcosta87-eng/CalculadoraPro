@@ -160,7 +160,7 @@ test('ignora separadores decimais duplicados no mesmo número', () => {
   click('.');
   click('5');
   click('=');
-  assert.equal(elements.result.textContent, String(2 ** 1.25));
+  assert.equal(elements.result.textContent, String(Number((2 ** 1.25).toPrecision(15))));
 });
 
 test('nomes acessíveis dos botões preservam o texto visível', () => {
