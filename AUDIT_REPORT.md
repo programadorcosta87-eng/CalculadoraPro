@@ -82,4 +82,4 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Ações usam botões com nomes acessíveis e conteúdo inserido por `textContent`.
 - Testes de interface adicionados para abertura, recuperação de expressão, fechamento e exclusão individual.
 - Recursos científicos, tecla ANS e memória MC/MR/M+/M- foram preservados.
-- A validação final será registrada após CI e build do preview.
+- CI no commit `b15de43cd4cf067625de2788c2123766135f4bea`: 23 testes aprovados, 0 falhas.
