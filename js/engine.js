@@ -52,6 +52,11 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
     } else if (token.type === TokenType.CONSTANT) {
       stack.push(CONSTANTS[token.value]);
     } else if (token.type === TokenType.OPERATOR) {
+      if (token.value === 'percent') {
+        if (stack.length < 1) throw new Error('Porcentagem sem valor');
+        stack.push(stack.pop() / 100);
+        continue;
+      }
       if (token.value === 'u+' || token.value === 'u-') {
         if (stack.length < 1) throw new Error('Operação unária incompleta');
         const value = stack.pop();
@@ -69,10 +74,6 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
         case '/':
           if (b === 0) throw new Error('Divisão por zero');
           result = a / b;
-          break;
-        case '%':
-          if (b === 0) throw new Error('Módulo por zero');
-          result = a % b;
           break;
         case '^': result = Math.pow(a, b); break;
         default: throw new Error('Operador desconhecido');
