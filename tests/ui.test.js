@@ -254,9 +254,16 @@ test('exibe resultados decimais sem resíduos binários e mantém cálculo encad
 });
 
 
-test('tecla de porcentagem funciona em expressões e no teclado físico', () => {
+test('porcentagem funciona pela interface e pelo teclado físico', () => {
   click('C'); click('2'); click('0'); click('0'); click('*'); click('1'); click('0'); click('%'); click('=');
   assert.equal(elements.result.textContent, '20');
+  click('C'); click('2'); click('0'); click('0'); click('+'); click('1'); click('0'); click('%'); click('=');
+  assert.equal(elements.result.textContent, '220');
   click('C'); click('1'); click('0'); click('%'); click('=');
   assert.equal(elements.result.textContent, '0.1');
+  let prevented = false;
+  const send = (key) => documentListeners.keydown({ key, target: new FakeElement(), preventDefault() { prevented = true; } });
+  click('C'); send('2'); send('0'); send('0'); send('+'); send('1'); send('0'); send('%'); send('Enter');
+  assert.equal(prevented, true);
+  assert.equal(elements.result.textContent, '220');
 });
