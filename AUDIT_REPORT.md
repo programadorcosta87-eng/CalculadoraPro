@@ -83,3 +83,10 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Testes de interface adicionados para abertura, recuperação de expressão, fechamento e exclusão individual.
 - Recursos científicos, tecla ANS e memória MC/MR/M+/M- foram preservados.
 - CI no commit `b15de43cd4cf067625de2788c2123766135f4bea`: 23 testes aprovados, 0 falhas.
+
+
+## Correção de apresentação numérica — 09/12/2026
+- A interface agora formata valores finitos com até 15 algarismos significativos, eliminando resíduos binários visíveis como `0.30000000000000004`.
+- O valor interno IEEE 754 não é arredondado: operações encadeadas, ANS, memória e histórico preservam o número calculado original.
+- O visor, a cópia do resultado e a apresentação do histórico usam a mesma formatação.
+- Teste de interface cobre `0.1 + 0.2 = 0.3` e encadeamento subsequente sem perda da representação interna.
