@@ -70,8 +70,10 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
         continue;
       }
       if (stack.length < 2) throw new Error('Operação incompleta');
-      const b = stack.pop();
-      const a = stack.pop();
+      const rawB = stack.pop();
+      const rawA = stack.pop();
+      const a = rawA && typeof rawA === 'object' && rawA.kind === 'percent' ? rawA.value : rawA;
+      const b = rawB && typeof rawB === 'object' && rawB.kind === 'percent' ? rawB.value : rawB;
       let result;
       switch (token.value) {
         case '+': result = a + (rawB?.kind === 'percent' ? a * b : b); break;
