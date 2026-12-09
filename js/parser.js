@@ -64,6 +64,10 @@ export function parse(tokens) {
       }
 
       case TokenType.OPERATOR: {
+        if (token.value === '%' && !expectingOperand) {
+          outputQueue.push({ ...token, value: 'percent' });
+          break;
+        }
         let value = token.value;
         if (expectingOperand) {
           if (value !== '+' && value !== '-') throw new Error('Operador sem valor anterior');
