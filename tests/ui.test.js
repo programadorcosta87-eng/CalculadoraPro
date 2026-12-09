@@ -34,6 +34,7 @@ const elements = {
   'history-list': new FakeElement('OL'),
   'history-empty': new FakeElement('P'),
 };
+elements['history-panel'].hidden = true;
 const documentListeners = {};
 globalThis.HTMLElement = FakeElement;
 globalThis.document = {
@@ -199,6 +200,7 @@ test('memória MC, MR, M+ e M- funciona sem alterar o histórico', () => {
 });
 
 test('histórico abre, recupera expressão e fecha após reutilização', () => {
+  click('Clear Hist');
   click('C'); click('9'); click('*'); click('7'); click('=');
   assert.equal(elements['history-toggle'].textContent, 'Histórico (1)');
   elements['history-toggle'].listeners.click();
@@ -213,6 +215,7 @@ test('histórico abre, recupera expressão e fecha após reutilização', () => 
 });
 
 test('histórico permite excluir um item sem apagar os demais', () => {
+  click('Clear Hist');
   click('C'); click('2'); click('+'); click('3'); click('=');
   click('C'); click('4'); click('+'); click('5'); click('=');
   assert.equal(elements['history-toggle'].textContent, 'Histórico (3)');
