@@ -218,11 +218,11 @@ test('histórico permite excluir um item sem apagar os demais', () => {
   click('Clear Hist');
   click('C'); click('2'); click('+'); click('3'); click('=');
   click('C'); click('4'); click('+'); click('5'); click('=');
-  assert.equal(elements['history-toggle'].textContent, 'Histórico (3)');
+  assert.equal(elements['history-toggle'].textContent, 'Histórico (2)');
   elements['history-toggle'].listeners.click();
   const newestRow = elements['history-list'].children[0];
   assert.equal(newestRow.children[0].textContent, '4+5 = 9');
   newestRow.children[1].listeners.click();
-  assert.equal(elements['history-toggle'].textContent, 'Histórico (2)');
+  assert.equal(elements['history-toggle'].textContent, 'Histórico (1)');
   assert.equal(elements['history-list'].children[0].children[0].textContent, '2+3 = 5');
 });
