@@ -47,6 +47,7 @@ let lastAnswer = 0;
 let memoryValue = 0;
 let hasMemory = false;
 let hasLastAnswer = false;
+let lastExpression = '';
 
 function updateAngleMode() {
   angleToggle.textContent = angleMode;
@@ -123,7 +124,7 @@ async function copyToClipboard(value, description) {
 }
 
 copyExpressionButton.addEventListener('click', () => {
-  const expression = justCalculated && hasLastAnswer ? String(lastAnswer) : currentExpression;
+  const expression = justCalculated && hasLastAnswer ? lastExpression : currentExpression;
   copyToClipboard(expression, 'Expressão');
 });
 copyResultButton.addEventListener('click', () => {
@@ -244,6 +245,7 @@ function handleInput(value) {
   if (value === '=') {
     try {
       const result = calculate(currentExpression, { angleMode });
+      lastExpression = currentExpression;
       lastAnswer = result;
       hasLastAnswer = true;
       addEntry(currentExpression, result);
