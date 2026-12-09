@@ -10,6 +10,9 @@ const historyToggle = document.getElementById('history-toggle');
 const historyPanel = document.getElementById('history-panel');
 const historyList = document.getElementById('history-list');
 const historyEmpty = document.getElementById('history-empty');
+const copyExpressionButton = document.getElementById('copy-expression');
+const copyResultButton = document.getElementById('copy-result');
+const copyStatus = document.getElementById('copy-status');
 const MAX_EXPRESSION_LENGTH = 1000;
 
 const buttons = [
@@ -43,6 +46,7 @@ let angleMode = 'RAD';
 let lastAnswer = 0;
 let memoryValue = 0;
 let hasMemory = false;
+let hasLastAnswer = false;
 
 function updateAngleMode() {
   angleToggle.textContent = angleMode;
@@ -100,6 +104,31 @@ function updateHistoryDisplay() {
     historyList.appendChild(item);
   });
 }
+
+async function copyToClipboard(value, description) {
+  if (!value) {
+    copyStatus.textContent = `Não há ${description} para copiar.`;
+    return;
+  }
+  if (!globalThis.isSecureContext || !navigator.clipboard?.writeText) {
+    copyStatus.textContent = 'Cópia indisponível neste navegador ou contexto.';
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(value);
+    copyStatus.textContent = `${description} copiado.`;
+  } catch {
+    copyStatus.textContent = 'Não foi possível copiar. Verifique a permissão do navegador.';
+  }
+}
+
+copyExpressionButton.addEventListener('click', () => {
+  const expression = justCalculated && hasLastAnswer ? String(lastAnswer) : currentExpression;
+  copyToClipboard(expression, 'Expressão');
+});
+copyResultButton.addEventListener('click', () => {
+  copyToClipboard(hasLastAnswer ? String(lastAnswer) : '', 'Resultado');
+});
 
 function clearExpression() {
   currentExpression = '';
@@ -216,6 +245,7 @@ function handleInput(value) {
     try {
       const result = calculate(currentExpression, { angleMode });
       lastAnswer = result;
+      hasLastAnswer = true;
       addEntry(currentExpression, result);
       currentExpression = String(result);
       justCalculated = true;
