@@ -298,3 +298,10 @@ button.history-delete { min-height: 42px; width: 42px; padding: 4px; color: #ff9
 .history-empty { margin: 4px 2px; color: var(--muted); font-size: .72rem; text-align: center; }
 .history-empty[hidden] { display: none; }
 @media (max-width: 360px) { .history-panel { padding: 8px; } button.history-recall { font-size: .66rem; } }
+
+/* Ações de cópia do visor, com retorno acessível e sem competir com o resultado. */
+.display-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+button.copy-button { min-height: 32px; padding: 5px 9px; border-radius: 8px; color: #a9c8ff; border-color: rgba(126,171,255,.2); background: rgba(34,57,88,.48); font-size: .65rem; font-weight: 700; }
+button.copy-button:hover { border-color: rgba(126,171,255,.5); background: #223b5d; }
+.copy-status { min-height: 1em; margin: 0; color: var(--cyan); text-align: right; font-size: .62rem; }
+@media (max-width: 320px) { .display-actions { justify-content: stretch; } button.copy-button { flex: 1; font-size: .6rem; } }
