@@ -54,13 +54,17 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
     } else if (token.type === TokenType.OPERATOR) {
       if (token.value === 'percent') {
         if (stack.length < 1) throw new Error('Porcentagem sem valor');
-        stack.push(stack.pop() / 100);
+        stack.push({ kind: 'percent', value: stack.pop() / 100 });
         continue;
       }
       if (token.value === 'u+' || token.value === 'u-') {
         if (stack.length < 1) throw new Error('Operação unária incompleta');
         const value = stack.pop();
-        stack.push(token.value === 'u-' ? -value : value);
+        if (value && typeof value === 'object' && value.kind === 'percent') {
+          stack.push({ kind: 'percent', value: token.value === 'u-' ? -value.value : value.value });
+        } else {
+          stack.push(token.value === 'u-' ? -value : value);
+        }
         continue;
       }
       if (stack.length < 2) throw new Error('Operação incompleta');
@@ -68,8 +72,8 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
       const a = stack.pop();
       let result;
       switch (token.value) {
-        case '+': result = a + b; break;
-        case '-': result = a - b; break;
+        case '+': result = a + (rawB?.kind === 'percent' ? a * b : b); break;
+        case '-': result = a - (rawB?.kind === 'percent' ? a * b : b); break;
         case '*': result = a * b; break;
         case '/':
           if (b === 0) throw new Error('Divisão por zero');
@@ -84,7 +88,8 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
       if (stack.length < 1) throw new Error('Função sem argumento');
       const fn = functions[token.value];
       if (!fn) throw new Error('Função desconhecida');
-      const result = fn(stack.pop());
+      const argument = stack.pop();
+      const result = fn(argument && typeof argument === 'object' && argument.kind === 'percent' ? argument.value : argument);
       if (!Number.isFinite(result)) throw new Error('Resultado inválido ou fora dos limites');
       stack.push(result);
     }
