@@ -1,7 +1,7 @@
 # Documentação do Motor Matemático — Calculadora Pro
 
 ## Precisão numérica
-A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla precisão). Em geral, há cerca de 15–17 dígitos significativos. Pequenas diferenças como `0.1 + 0.2 = 0.30000000000000004` são limitações normais desse formato.
+A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla precisão). Em geral, há cerca de 15–17 dígitos significativos. Os cálculos internos preservam a precisão IEEE 754; a interface apresenta até 15 algarismos significativos para evitar resíduos binários visíveis (por exemplo, exibe `0.1 + 0.2` como `0.3`). O valor interno completo continua disponível para operações encadeadas.
 
 ## Limites e proteção
 - Expressão: até 1.000 caracteres.
