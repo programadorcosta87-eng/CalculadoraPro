@@ -241,6 +241,6 @@ test('copia expressão e resultado com confirmação acessível', async () => {
   click('C'); click('1'); click('+'); click('2'); click('=');
   await elements['copy-expression'].listeners.click();
   await elements['copy-result'].listeners.click();
-  assert.deepEqual(copied.slice(-2), ['3', '3']);
+  assert.deepEqual(copied.slice(-2), ['1+2', '3']);
   assert.equal(elements['copy-status'].textContent, 'Resultado copiado.');
 });
