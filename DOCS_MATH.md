@@ -13,14 +13,15 @@ A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla pr
 
 ## Operadores e convenções
 - `+`, `-`, `*`, `/`: operações aritméticas.
-- `%`: resto da divisão (módulo), não porcentagem.
+- `%`: operador percentual pós-fixo; divide o valor imediatamente anterior por 100 (por exemplo, `200*10%` resulta em `20`).
+- O resto da divisão não é atribuído à tecla `%` nesta versão.
 - `^`: potência, associativa à direita.
 - Trigonometria: modo RAD (radianos) por padrão ou DEG (graus), selecionável no visor.
 - Funções inversas (`asin`, `acos`, `atan`) retornam o resultado na unidade angular selecionada.
 - Funções hiperbólicas continuam usando seus argumentos matemáticos usuais, sem conversão angular.
 
 ## Domínios
-- Divisão e módulo por zero são rejeitados.
+- Divisão por zero é rejeitada.
 - Raiz quadrada de número negativo é rejeitada (aritmética real).
 - `log` e `ln` exigem argumento positivo.
 - Resultados não finitos (`Infinity`/`NaN`) são rejeitados.
