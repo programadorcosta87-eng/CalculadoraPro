@@ -60,8 +60,15 @@ function updateMemoryStatus() {
   memoryStatus.setAttribute('aria-label', hasMemory ? 'Memória armazenada' : 'Memória vazia');
 }
 
+function formatNumber(value) {
+  if (!Number.isFinite(value)) return String(value);
+  if (Object.is(value, -0) || value === 0) return '0';
+  // Exibe até 15 algarismos significativos, sem expor ruído binário do IEEE 754.
+  return String(Number(value.toPrecision(15)));
+}
+
 function renderResult(value) {
-  displayResult.textContent = String(value);
+  displayResult.textContent = typeof value === 'number' ? formatNumber(value) : String(value);
   const length = displayResult.textContent.length;
   displayResult.classList.toggle('result--compact', length > 48);
   displayResult.classList.toggle('result--small', length > 28 && length <= 48);
@@ -74,7 +81,7 @@ function renderExpression() {
 
 function updateHistoryDisplay() {
   const entries = getEntries();
-  displayExpression.textContent = entries.length ? `${entries[0].expression} = ${entries[0].result}` : '';
+  displayExpression.textContent = entries.length ? `${entries[0].expression} = ${formatNumber(entries[0].result)}` : '';
   historyToggle.textContent = `Histórico (${entries.length})`;
   historyToggle.setAttribute('aria-label', `Histórico: ${entries.length} cálculos salvos`);
   historyEmpty.hidden = entries.length > 0;
@@ -85,8 +92,8 @@ function updateHistoryDisplay() {
     const recall = document.createElement('button');
     recall.type = 'button';
     recall.classList.add('history-recall');
-    recall.textContent = `${entry.expression} = ${entry.result}`;
-    recall.setAttribute('aria-label', `Reutilizar cálculo: ${entry.expression} = ${entry.result}`);
+    recall.textContent = `${entry.expression} = ${formatNumber(entry.result)}`;
+    recall.setAttribute('aria-label', `Reutilizar cálculo: ${entry.expression} = ${formatNumber(entry.result)}`);
     recall.addEventListener('click', () => {
       currentExpression = entry.expression;
       justCalculated = false;
@@ -98,7 +105,7 @@ function updateHistoryDisplay() {
     remove.type = 'button';
     remove.classList.add('history-delete');
     remove.textContent = '×';
-    remove.setAttribute('aria-label', `Excluir cálculo: ${entry.expression} = ${entry.result}`);
+    remove.setAttribute('aria-label', `Excluir cálculo: ${entry.expression} = ${formatNumber(entry.result)}`);
     remove.addEventListener('click', () => { removeHistoryEntry(index); updateHistoryDisplay(); });
     item.appendChild(recall);
     item.appendChild(remove);
@@ -128,7 +135,7 @@ copyExpressionButton.addEventListener('click', () => {
   copyToClipboard(expression, 'Expressão');
 });
 copyResultButton.addEventListener('click', () => {
-  copyToClipboard(hasLastAnswer ? String(lastAnswer) : '', 'Resultado');
+  copyToClipboard(hasLastAnswer ? formatNumber(lastAnswer) : '', 'Resultado');
 });
 
 function clearExpression() {
@@ -251,7 +258,7 @@ function handleInput(value) {
       addEntry(currentExpression, result);
       currentExpression = String(result);
       justCalculated = true;
-      renderExpression();
+      renderResult(result);
       updateHistoryDisplay();
     } catch (error) {
       renderResult(error instanceof Error ? error.message : 'Expressão inválida');
