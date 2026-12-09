@@ -11,7 +11,10 @@ test('operações aritméticas básicas', () => {
   assert.equal(calculate('2+3*4'), 14);
   assert.equal(calculate('(2+3)*4'), 20);
   assert.equal(calculate('18/3-2'), 4);
-  assert.equal(calculate('10%3'), 1);
+  assert.equal(calculate('10%'), 0.1);
+  assert.equal(calculate('200*10%'), 20);
+  assert.equal(calculate('200+10%'), 200.1);
+  assert.equal(calculate('-50%'), -0.5);
 });
 
 test('sinais unários e precedência da potência', () => {
@@ -94,7 +97,7 @@ test('cobre todos os grupos de funções e limites matemáticos', () => {
 
 test('rejeita combinações sintáticas ambíguas e domínios inválidos', () => {
   for (const expression of [
-    '1+', '+', '-', '1**2', '1//2', '1+()', '(1+)', 'sin(1 2)',
+    '1+', '+', '-', '1**2', '1//2', '1+()', '10%3', '(1+)', 'sin(1 2)',
     'pi e', '2sin(0)', 'sin(0)cos(0)', '2(3)', 'sqrt(-0.1)',
     'asin(2)', 'acos(-2)', 'fact(1.5)', 'fact(-1)', 'tan(pi/2)',
     '1e309', '1e-'
