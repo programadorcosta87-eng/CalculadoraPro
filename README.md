@@ -42,7 +42,7 @@ Os testes usam o executor nativo `node:test` e cobrem o motor matemático, token
 - `vercel.json`: cabeçalhos HTTP de segurança.
 
 ## Limitações matemáticas
-Os cálculos usam números de ponto flutuante IEEE 754 (não indicados para contabilidade ou precisão decimal financeira). A trigonometria usa radianos por padrão, com opção DEG para graus. A tecla `%` aplica porcentagem ao valor anterior (por exemplo, `200*10%` resulta em `20`). O histórico pertence ao navegador e dispositivo usados.
+Os cálculos usam números de ponto flutuante IEEE 754 (não indicados para contabilidade ou precisão decimal financeira). A trigonometria usa radianos por padrão, com opção DEG para graus. A tecla `%` aplica porcentagem contextual: `200*10%` resulta em `20`, `200+10%` em `220` e `200-10%` em `180`. O histórico pertence ao navegador e dispositivo usados.
 
 ## Privacidade
 Consulte [PRIVACY.md](PRIVACY.md) para saber quais dados são processados localmente e quais metadados podem ser tratados pela infraestrutura de hospedagem.
