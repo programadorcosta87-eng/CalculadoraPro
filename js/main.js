@@ -180,7 +180,7 @@ function appendInput(value) {
 function appendStoredValue(value) {
   if (justCalculated) currentExpression = '';
   const literal = `(${String(value)})`;
-  const previousIsValue = /(?:[0-9]|\)|pi|e)$/.test(currentExpression);
+  const previousIsValue = /(?:[0-9]|\)|pi|e|%)$/.test(currentExpression);
   const addition = (previousIsValue ? '*' : '') + literal;
   if (currentExpression.length + addition.length > MAX_EXPRESSION_LENGTH) {
     renderResult('Limite de expressão atingido');
