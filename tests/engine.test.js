@@ -13,7 +13,11 @@ test('operações aritméticas básicas', () => {
   assert.equal(calculate('18/3-2'), 4);
   assert.equal(calculate('10%'), 0.1);
   assert.equal(calculate('200*10%'), 20);
-  assert.equal(calculate('200+10%'), 200.1);
+  assert.equal(calculate('200+10%'), 220);
+  assert.equal(calculate('200-10%'), 180);
+  assert.equal(calculate('200+10%+10%'), 242);
+  assert.equal(calculate('200/10%'), 2000);
+  assert.equal(calculate('200+(-10%)'), 180);
   assert.equal(calculate('-50%'), -0.5);
 });
 
