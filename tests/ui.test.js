@@ -252,3 +252,11 @@ test('exibe resultados decimais sem resíduos binários e mantém cálculo encad
   click('+'); click('0'); click('.'); click('1'); click('=');
   assert.equal(elements.result.textContent, '0.4');
 });
+
+
+test('tecla de porcentagem funciona em expressões e no teclado físico', () => {
+  click('C'); click('2'); click('0'); click('0'); click('*'); click('1'); click('0'); click('%'); click('=');
+  assert.equal(elements.result.textContent, '20');
+  click('C'); click('1'); click('0'); click('%'); click('=');
+  assert.equal(elements.result.textContent, '0.1');
+});
