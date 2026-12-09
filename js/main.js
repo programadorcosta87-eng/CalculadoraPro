@@ -155,7 +155,7 @@ function appendInput(value) {
     if (trailingNumber.includes('.')) return;
   }
 
-  const previousIsValue = /(?:\d|\)|pi|e)$/.test(currentExpression);
+  const previousIsValue = /(?:\d|\)|pi|e|%)$/.test(currentExpression);
   const previousEndsWithDigit = /\d$/.test(currentExpression);
   const implicitMultiply = previousIsValue && startsNewExpression &&
     (!previousEndsWithDigit || isFunction || value === 'pi' || value === 'e' || value === '(');
