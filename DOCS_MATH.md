@@ -13,7 +13,7 @@ A calculadora utiliza números JavaScript (IEEE 754, ponto flutuante de dupla pr
 
 ## Operadores e convenções
 - `+`, `-`, `*`, `/`: operações aritméticas.
-- `%`: operador percentual pós-fixo; divide o valor imediatamente anterior por 100 (por exemplo, `200*10%` resulta em `20`).
+- `%`: operador percentual pós-fixo. Em multiplicação/divisão, converte o valor anterior em fração (por exemplo, `200*10%` resulta em `20`); em soma/subtração, calcula a porcentagem sobre o valor à esquerda (por exemplo, `200+10%` resulta em `220` e `200-10%` em `180`).
 - O resto da divisão não é atribuído à tecla `%` nesta versão.
 - `^`: potência, associativa à direita.
 - Trigonometria: modo RAD (radianos) por padrão ou DEG (graus), selecionável no visor.
