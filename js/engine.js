@@ -54,7 +54,9 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
     } else if (token.type === TokenType.OPERATOR) {
       if (token.value === 'percent') {
         if (stack.length < 1) throw new Error('Porcentagem sem valor');
-        stack.push({ kind: 'percent', value: stack.pop() / 100 });
+        const previous = stack.pop();
+        const numeric = previous && typeof previous === 'object' && previous.kind === 'percent' ? previous.value : previous;
+        stack.push({ kind: 'percent', value: numeric / 100 });
         continue;
       }
       if (token.value === 'u+' || token.value === 'u-') {
@@ -95,6 +97,8 @@ export function calculate(expression, { angleMode = 'RAD' } = {}) {
     }
   }
 
-  if (stack.length !== 1 || !Number.isFinite(stack[0])) throw new Error('Expressão malformada');
-  return stack[0];
+  if (stack.length !== 1) throw new Error('Expressão malformada');
+  const finalValue = stack[0] && typeof stack[0] === 'object' && stack[0].kind === 'percent' ? stack[0].value : stack[0];
+  if (!Number.isFinite(finalValue)) throw new Error('Expressão malformada');
+  return finalValue;
 }
