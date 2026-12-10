@@ -1,21 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CALCULADORA PRO</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Calculadora Pro: cálculos básicos e científicos em uma interface rápida e responsiva.">
+  <title>Calculadora Pro</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="calculator">
-        <div class="display">
-            <div id="history" class="history"></div>
-            <div id="result" class="result">0</div>
-        </div>
-        <div class="keypad" id="keypad">
-            <!-- Buttons will be injected here for security and maintainability -->
-        </div>
-    </div>
-    <script type="module" src="js/main.js"></script>
+  <main class="calculator" aria-label="Calculadora Pro">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">∑</div>
+      <div class="brand-copy">
+        <p class="eyebrow">PRECISÃO EM CADA CÁLCULO</p>
+        <h1>Calculadora <span>Pro</span></h1>
+      </div>
+      <span class="status-dot" aria-hidden="true"></span>
+    </header>
+
+    <section class="display" aria-label="Visor da calculadora">
+      <div class="display-topline">
+        <span>RESULTADO</span>
+        <span id="memory-status" class="memory-status" role="status" aria-label="Memória vazia"></span>
+        <button id="angle-toggle" class="display-mode" type="button" aria-label="Alternar unidade angular; modo atual: radianos" aria-pressed="false">RAD</button>
+      </div>
+      <div id="history" class="history" role="note" aria-label="Último cálculo"></div>
+      <output id="result" class="result" aria-live="polite" aria-atomic="true">0</output>
+      <div class="display-actions" aria-label="Ações de cópia">
+        <button id="copy-expression" class="copy-button" type="button">Copiar expressão</button>
+        <button id="copy-result" class="copy-button" type="button">Copiar resultado</button>
+      </div>
+      <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="history-tools" aria-label="Ferramentas do histórico">
+      <button id="history-toggle" class="history-toggle" type="button" aria-expanded="false" aria-controls="history-panel">Histórico (0)</button>
+    </section>
+    <section id="history-panel" class="history-panel" aria-label="Cálculos anteriores" hidden>
+      <ol id="history-list" class="history-list" aria-label="Lista de cálculos anteriores"></ol>
+      <p id="history-empty" class="history-empty">Seus cálculos recentes aparecerão aqui.</p>
+    </section>
+
+    <section class="keypad" id="keypad" aria-label="Teclado da calculadora">
+      <!-- Os botões são criados pelo módulo JavaScript. -->
+    </section>
+
+    <footer class="app-footer">
+      <span>Calculadora científica</span>
+      <span>Use o teclado ou toque nos botões</span>
+    </footer>
+  </main>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

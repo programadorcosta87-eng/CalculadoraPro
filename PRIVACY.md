@@ -1,17 +1,20 @@
-# Política de Privacidade - Calculadora Pro
+# Política de Privacidade — Calculadora Pro
 
-Esta aplicação, **Calculadora Pro**, foi desenvolvida com foco total na privacidade do usuário.
+A Calculadora Pro foi projetada para realizar os cálculos no próprio navegador.
 
-## Dados Coletados
-*   **Nenhum.** A aplicação não coleta, armazena em servidores remotos ou transmite quaisquer dados pessoais ou informações sobre o uso da calculadora.
+## Expressões e histórico
+- As expressões digitadas e os resultados são processados localmente pelo JavaScript da aplicação.
+- O histórico recente é salvo no `localStorage` do navegador para que possa ser recuperado em visitas posteriores no mesmo navegador.
+- O histórico não é enviado pela aplicação a um serviço remoto.
+- O usuário pode apagar o histórico pelo botão **Clear Hist**. Limpar os dados do site no navegador também remove esse armazenamento.
 
-## Armazenamento Local
-*   A aplicação utiliza o armazenamento local do navegador (*localStorage*) exclusivamente para salvar o histórico dos seus cálculos recentes, permitindo que você os veja novamente ao retornar ao site.
-*   **Nenhum dado sensível** (senhas, tokens, dados bancários) é armazenado.
-*   **Controle do Usuário:** Você pode apagar todo o histórico de cálculos a qualquer momento pressionando o botão "Clear Hist" na calculadora.
+Não digite senhas, dados bancários ou outras informações confidenciais na calculadora.
 
-## Comunicação
-*   A aplicação não realiza conexões com servidores externos. Todo o processamento matemático é realizado localmente no seu dispositivo.
+## Infraestrutura de hospedagem
+A aplicação é hospedada na Vercel. Como em qualquer serviço web, a infraestrutura de hospedagem e a rede podem processar metadados técnicos de acesso (por exemplo, endereço IP, horário, navegador e registros de requisição) para entrega, segurança e diagnóstico. Esses metadados são distintos das expressões e resultados calculados; esta aplicação não os lê nem os utiliza no motor matemático.
 
----
-Para mais informações sobre como gerenciar dados armazenados pelo seu navegador, consulte a ajuda do seu navegador web.
+## Conexões externas
+O código da aplicação não precisa enviar expressões ou resultados para APIs externas. O navegador precisa acessar o domínio de hospedagem para carregar os arquivos da aplicação.
+
+## Armazenamento e controle
+O histórico fica no armazenamento local do navegador e pode ser apagado pelo usuário a qualquer momento. A disponibilidade do armazenamento depende das configurações e permissões do navegador.
