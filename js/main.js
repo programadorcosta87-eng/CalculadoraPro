@@ -251,6 +251,10 @@ function handleInput(value) {
     return;
   }
   if (value === 'ANS') {
+    if (!hasLastAnswer) {
+      copyStatus.textContent = 'Nenhum resultado anterior para reutilizar.';
+      return;
+    }
     appendStoredValue(lastAnswer);
     return;
   }
