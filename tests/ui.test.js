@@ -208,6 +208,29 @@ test('memória MC, MR, M+ e M- funciona sem alterar o histórico', () => {
   assert.equal(elements.result.textContent, 'Memória vazia');
 });
 
+test('avisa quando o navegador bloqueia a gravação do histórico sem perder o cálculo', () => {
+  const originalSetItem = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = () => { throw new Error('quota exceeded'); };
+  try {
+    click('C'); click('6'); click('+'); click('7'); click('=');
+    assert.equal(elements.result.textContent, '13');
+    assert.match(elements['copy-status'].textContent, /não foi possível salvar no histórico/i);
+  } finally {
+    globalThis.localStorage.setItem = originalSetItem;
+  }
+});
+
+test('avisa quando o navegador impede apagar o histórico', () => {
+  const originalRemoveItem = globalThis.localStorage.removeItem;
+  globalThis.localStorage.removeItem = () => { throw new Error('storage blocked'); };
+  try {
+    click('Clear Hist');
+    assert.match(elements['copy-status'].textContent, /não foi possível apagar o histórico/i);
+  } finally {
+    globalThis.localStorage.removeItem = originalRemoveItem;
+  }
+});
+
 test('overflow em M+ preserva o valor válido já armazenado', () => {
   click('MC');
   click('C'); click('fact'); click('1'); click('7'); click('0'); click(')'); click('=');
