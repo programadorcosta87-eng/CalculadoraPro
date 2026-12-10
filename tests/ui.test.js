@@ -208,6 +208,22 @@ test('memória MC, MR, M+ e M- funciona sem alterar o histórico', () => {
   assert.equal(elements.result.textContent, 'Memória vazia');
 });
 
+test('overflow em M+ preserva o valor válido já armazenado', () => {
+  click('MC');
+  click('C'); click('fact'); click('1'); click('7'); click('0'); click(')'); click('=');
+  const factorial170 = Number(elements.result.textContent);
+  assert.ok(Number.isFinite(factorial170));
+  click('M+');
+  for (let i = 0; i < 23; i++) click('M+');
+  click('M+');
+  assert.equal(elements.result.textContent, 'Valor de memória fora dos limites');
+
+  click('C'); click('MR'); click('=');
+  const restoredMemory = Number(elements.result.textContent);
+  assert.ok(Number.isFinite(restoredMemory));
+  assert.ok(Math.abs(restoredMemory / (factorial170 * 24) - 1) < 1e-12);
+});
+
 test('histórico abre, recupera expressão e fecha após reutilização', () => {
   click('Clear Hist');
   click('C'); click('9'); click('*'); click('7'); click('=');
