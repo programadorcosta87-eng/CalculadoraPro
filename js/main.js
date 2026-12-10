@@ -106,7 +106,14 @@ function updateHistoryDisplay() {
     remove.classList.add('history-delete');
     remove.textContent = '×';
     remove.setAttribute('aria-label', `Excluir cálculo: ${entry.expression} = ${formatNumber(entry.result)}`);
-    remove.addEventListener('click', () => { removeHistoryEntry(index); updateHistoryDisplay(); });
+    remove.addEventListener('click', () => {
+      if (removeHistoryEntry(index)) {
+        updateHistoryDisplay();
+        copyStatus.textContent = 'Cálculo removido do histórico.';
+      } else {
+        copyStatus.textContent = 'Não foi possível remover o cálculo. O armazenamento do navegador pode estar indisponível.';
+      }
+    });
     item.appendChild(recall);
     item.appendChild(remove);
     historyList.appendChild(item);
@@ -248,8 +255,12 @@ function handleInput(value) {
     return;
   }
   if (value === 'Clear Hist') {
-    clearHistory();
-    updateHistoryDisplay();
+    if (clearHistory()) {
+      updateHistoryDisplay();
+      copyStatus.textContent = 'Histórico apagado.';
+    } else {
+      copyStatus.textContent = 'Não foi possível apagar o histórico. O armazenamento do navegador pode estar indisponível.';
+    }
     return;
   }
   if (value === '=') {
@@ -258,11 +269,14 @@ function handleInput(value) {
       lastExpression = currentExpression;
       lastAnswer = result;
       hasLastAnswer = true;
-      addEntry(currentExpression, result);
+      const historySaved = addEntry(currentExpression, result);
       currentExpression = String(result);
       justCalculated = true;
       renderResult(result);
       updateHistoryDisplay();
+      if (!historySaved) {
+        copyStatus.textContent = 'Cálculo concluído; não foi possível salvar no histórico deste navegador.';
+      }
     } catch (error) {
       renderResult(error instanceof Error ? error.message : 'Expressão inválida');
       currentExpression = '';
