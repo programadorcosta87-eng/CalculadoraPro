@@ -46,7 +46,7 @@ O GitHub Actions executa o mesmo comando em pushes para `master` e `fix/**`, e e
 ## Limitações e validações ainda necessárias
 - A aritmética usa ponto flutuante IEEE 754; não é adequada para cálculos financeiros que exijam precisão decimal.
 - Trigonometria usa RAD como padrão, com alternância RAD/DEG para funções trigonométricas diretas e inversas.
-- `%` significa resto da divisão, não porcentagem.
+- `%` é pós-fixo e aplica porcentagem contextual: em multiplicação/divisão converte o operando em fração; em soma/subtração calcula a taxa sobre o valor à esquerda. O resto da divisão não é exposto por uma tecla nesta versão.
 - O histórico fica apenas no armazenamento local do navegador.
 - A validação em Chromium headless com emulação de toque não substitui testes em aparelho físico, navegadores adicionais e leitores de tela (TalkBack/VoiceOver).
 - O preview Vercel do commit auditado está protegido por SSO; a tentativa de acesso HTTP anônimo redirecionou para autenticação. O código foi executado localmente no sandbox a partir da branch auditada.
@@ -90,3 +90,11 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - O valor interno IEEE 754 não é arredondado: operações encadeadas, ANS, memória e histórico preservam o número calculado original.
 - O visor, a cópia do resultado e a apresentação do histórico usam a mesma formatação.
 - Teste de interface cobre `0.1 + 0.2 = 0.3` e encadeamento subsequente sem perda da representação interna.
+
+
+## Auditoria complementar — correção de overflow da memória (10/12/2026)
+- A revisão do fluxo M+/M- encontrou uma condição de falha: o código gravava o novo valor na memória antes de verificar se a soma permanecia finita. Um overflow poderia deixar a memória em estado inválido.
+- Corrigido em `js/main.js`: o próximo valor é calculado em variável temporária, validado com `Number.isFinite` e só então confirmado. Em caso de overflow, o valor anterior permanece intacto.
+- Adicionado teste de regressão em `tests/ui.test.js`: acumula 24 vezes `170!`, tenta ultrapassar o limite com M+ e confirma que MR ainda recupera o último valor finito.
+- A documentação de limitações foi alinhada à semântica contextual de porcentagem implementada no motor.
+- A validação automatizada desta correção será registrada após a execução da CI do novo commit. A branch permanece isolada; nenhuma publicação em produção foi feita.
