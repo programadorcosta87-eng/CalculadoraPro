@@ -97,4 +97,4 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Corrigido em `js/main.js`: o próximo valor é calculado em variável temporária, validado com `Number.isFinite` e só então confirmado. Em caso de overflow, o valor anterior permanece intacto.
 - Adicionado teste de regressão em `tests/ui.test.js`: acumula 24 vezes `170!`, tenta ultrapassar o limite com M+ e confirma que MR ainda recupera o último valor finito.
 - A documentação de limitações foi alinhada à semântica contextual de porcentagem implementada no motor.
-- A validação automatizada desta correção será registrada após a execução da CI do novo commit. A branch permanece isolada; nenhuma publicação em produção foi feita.
+- GitHub Actions no commit `42adc392213216be2b322b76197a9070948dec3`: **27 testes aprovados, 0 falhas**. O teste de regressão de overflow da memória passou. A implantação Vercel da branch também concluiu em estado `READY`; o Preview segue protegido por SSO. A branch permanece isolada; nenhuma publicação em produção foi feita.
