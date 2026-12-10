@@ -216,11 +216,14 @@ function handleMemoryAction(action) {
       return;
     }
   }
-  memoryValue = hasMemory ? memoryValue + (action === 'M+' ? value : -value) : (action === 'M+' ? value : -value);
-  if (!Number.isFinite(memoryValue)) {
+  const nextMemoryValue = hasMemory
+    ? memoryValue + (action === 'M+' ? value : -value)
+    : (action === 'M+' ? value : -value);
+  if (!Number.isFinite(nextMemoryValue)) {
     renderResult('Valor de memória fora dos limites');
     return;
   }
+  memoryValue = nextMemoryValue;
   hasMemory = true;
   updateMemoryStatus();
 }
