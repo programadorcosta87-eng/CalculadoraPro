@@ -65,6 +65,14 @@ function click(label) {
   button.listeners.click();
 }
 
+test('ANS sem cálculo anterior informa indisponibilidade sem inserir zero', () => {
+  click('ANS');
+  assert.equal(elements['copy-status'].textContent, 'Nenhum resultado anterior para reutilizar.');
+  click('2');
+  click('=');
+  assert.equal(elements.result.textContent, '2');
+});
+
 test('renderiza todos os botões e executa sequência por toque', () => {
   assert.equal(elements.keypad.children.length, 45);
   assert.equal(elements['history-panel'].hidden, true);
