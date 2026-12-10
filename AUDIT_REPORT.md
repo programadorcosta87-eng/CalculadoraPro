@@ -98,3 +98,25 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Adicionado teste de regressão em `tests/ui.test.js`: acumula 24 vezes `170!`, tenta ultrapassar o limite com M+ e confirma que MR ainda recupera o último valor finito.
 - A documentação de limitações foi alinhada à semântica contextual de porcentagem implementada no motor.
 - GitHub Actions no commit `42adc392213216be2b322b76197a9070948dec3`: **27 testes aprovados, 0 falhas**. O teste de regressão de overflow da memória passou. A implantação Vercel da branch também concluiu em estado `READY`; o Preview segue protegido por SSO. A branch permanece isolada; nenhuma publicação em produção foi feita.
+
+
+## Revisão sênior complementar — persistência resiliente e revisão independente (10/12/2026)
+### Perspectivas de revisão executadas
+- **Arquitetura:** fluxo HTML → interface → tokenizer → parser RPN → motor matemático; histórico isolado em módulo próprio e sem dependências de runtime externas.
+- **Segurança:** revisão dos pontos de entrada, allowlist do tokenizer, ausência de `eval`/`Function`, uso de `textContent` para conteúdo de histórico/visor, armazenamento local validado e cabeçalhos CSP/HSTS/nosniff/Referrer-Policy/Permissions-Policy/X-Frame-Options.
+- **Testes:** revisão de cobertura matemática, interface, teclado, memória, histórico e cenários de falha de armazenamento.
+- **Código/UX:** revisão dos retornos de persistência para que o usuário não receba a impressão de que o histórico foi salvo ou apagado quando o navegador bloqueia a operação.
+### Problema adicional confirmado
+- A interface ignorava os retornos booleanos de `addEntry`, `clearHistory` e `removeHistoryEntry`. Em quota excedida ou armazenamento bloqueado, o cálculo funcionava, mas a interface não explicava que o histórico não foi salvo/removido.
+### Correção implementada
+- `js/main.js` agora informa, por região acessível de status, quando não consegue salvar, limpar ou remover entradas do histórico. O resultado matemático continua disponível mesmo se o armazenamento falhar.
+- `tests/ui.test.js` inclui dois testes de regressão: quota excedida ao salvar e armazenamento bloqueado ao limpar.
+### Validação
+- GitHub Actions, run #184, commit `1bcc3995f2008c2c89ae5e6596402dbf9d1eeaef`: **29 testes aprovados, 0 falhas**.
+- Preview Vercel do commit `1bcc3995f2008c2c89ae5e6596402dbf9d1eeaef`: estado `READY`. O endereço segue protegido por SSO; não alegar validação manual do deployment autenticado.
+- A correção anterior de overflow de memória também está coberta pela suíte.
+### Limites da revisão
+- As quatro perspectivas acima foram executadas como revisões separadas nesta sessão; não houve agentes externos/subagentes independentes disponíveis para delegação, portanto não atribuir a eles resultados.
+- Não foi possível executar novamente Chromium no deployment protegido por SSO nem validar em aparelho físico/leitor de tela nesta rodada.
+- Não há dependências npm de runtime declaradas; `npm audit` sem lockfile completo não substitui uma análise de dependências transitivas. A auditoria anterior registrou zero vulnerabilidades reportadas, mas não há SBOM/lockfile para atestar cadeia de suprimentos.
+- A produção permanece no deployment antigo e não recebeu estas alterações.
