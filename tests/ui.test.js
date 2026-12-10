@@ -143,6 +143,7 @@ test('teclado físico calcula, apaga e ignora campos de texto', () => {
 
 test('não intercepta Enter quando o foco está em um botão acessível', () => {
   let prevented = false;
+  const resultBefore = elements.result.textContent;
   const focusedButton = new FakeElement('BUTTON');
   documentListeners.keydown({
     key: 'Enter',
@@ -150,7 +151,7 @@ test('não intercepta Enter quando o foco está em um botão acessível', () => 
     preventDefault() { prevented = true; },
   });
   assert.equal(prevented, false);
-  assert.equal(elements.result.textContent, '0');
+  assert.equal(elements.result.textContent, resultBefore);
 });
 
 test('ignora separadores decimais duplicados no mesmo número', () => {
