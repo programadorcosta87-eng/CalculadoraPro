@@ -120,3 +120,11 @@ Este relatório descreve exclusivamente a branch `fix/auditoria-calculadora-pro`
 - Não foi possível executar novamente Chromium no deployment protegido por SSO nem validar em aparelho físico/leitor de tela nesta rodada.
 - Não há dependências npm de runtime declaradas; `npm audit` sem lockfile completo não substitui uma análise de dependências transitivas. A auditoria anterior registrou zero vulnerabilidades reportadas, mas não há SBOM/lockfile para atestar cadeia de suprimentos.
 - A produção permanece no deployment antigo e não recebeu estas alterações.
+
+
+## Revisão de acessibilidade e teclado — 10/12/2026
+- **Falha confirmada:** o listener global de teclado interceptava Enter mesmo quando o foco estava em botões da interface. Isso podia competir com a ativação nativa de controles via teclado.
+- **Correção:** o listener agora ignora botões, links e summary, além de campos de formulário e elementos editáveis. Os controles mantêm a ativação nativa do navegador.
+- **Regressão:** teste de interface garante que Enter com foco em botão não seja convertido em cálculo nem cancele o evento nativo.
+- **CI:** commit de código `f05b768a2935c4531e1049e58bbaa34efc0c912d`, run #185, **30 testes aprovados, 0 falhas**.
+- **Vercel:** Preview do mesmo commit em estado `READY`. O alias de Preview continua com proteção SSO, portanto o estado READY confirma build/deploy, não teste manual autenticado.
