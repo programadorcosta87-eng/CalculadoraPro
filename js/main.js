@@ -310,7 +310,10 @@ angleToggle.addEventListener('click', () => {
 
 document.addEventListener('keydown', (event) => {
   const target = event.target;
-  if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+  if (target instanceof HTMLElement && (
+    target.isContentEditable ||
+    ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'SUMMARY'].includes(target.tagName)
+  )) return;
 
   const { key } = event;
   if (/^[0-9]$/.test(key) || ['+', '-', '*', '/', '(', ')', '.', '%', '^'].includes(key)) {
