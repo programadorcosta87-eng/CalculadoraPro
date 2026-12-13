@@ -1,78 +1,73 @@
 /**
  * Módulo de histórico da CALCULADORA PRO.
- * Responsável por gerenciar o armazenamento persistente local com validação.
+ * Persistência local com validação rigorosa.
  */
 
-const STORAGE_KEY = 'calc_history';
-const MAX_HISTORY = 10;
+const STORAGE_KEY = 'calc_pro_history_v1';
+const MAX_HISTORY = 20;
 
-/**
- * Salva um item no histórico com validação.
- * @param {Object} item
- */
-export function saveHistory(item) {
-  if (!isValidHistoryItem(item)) return;
-
-  const history = getHistory();
-  history.unshift(item);
-  if (history.length > MAX_HISTORY) {
-    history.pop();
-  }
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-  } catch (e) {
-    console.error('Falha ao salvar no LocalStorage', e);
-  }
+function isValidHistoryItem(item) {
+  return (
+    item &&
+    typeof item === 'object' &&
+    typeof item.expression === 'string' &&
+    item.expression.length > 0 &&
+    item.expression.length <= 1000 &&
+    (typeof item.result === 'number' || typeof item.result === 'string') &&
+    typeof item.timestamp === 'number'
+  );
 }
 
 /**
- * Recupera e valida o histórico do LocalStorage.
- * @returns {Array}
+ * @returns {Array<{expression: string, result: number|string, timestamp: number}>}
  */
 export function getHistory() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return [];
-
     const history = JSON.parse(stored);
     if (!Array.isArray(history)) return [];
-
-    // Validação rigorosa de cada item recuperado
     return history.filter(isValidHistoryItem).slice(0, MAX_HISTORY);
-  } catch (e) {
-    console.error('Erro ao recuperar histórico', e);
+  } catch {
     return [];
   }
 }
 
 /**
- * Valida o esquema de um item de histórico.
- * @param {Object} item
- * @returns {boolean}
+ * @param {{expression: string, result: number|string, timestamp?: number}} item
  */
-function isValidHistoryItem(item) {
-  return (
-    item &&
-    typeof item.expression === 'string' &&
-    item.expression.length <= 1000 &&
-    typeof item.result === 'number' &&
-    typeof item.timestamp === 'number'
-  );
+export function saveHistory(item) {
+  if (!isValidHistoryItem({ ...item, timestamp: item.timestamp ?? Date.now() })) return;
+
+  const history = getHistory();
+  history.unshift({
+    expression: String(item.expression),
+    result: item.result,
+    timestamp: item.timestamp ?? Date.now(),
+  });
+  if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  } catch (e) {
+    console.warn('Não foi possível salvar o histórico:', e);
+  }
 }
 
 export function clearHistory() {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
-/**
- * Atalhos para compatibilidade com o main.js
- */
+/** Atalhos usados pelo main.js */
 export function addEntry(expression, result) {
   saveHistory({
     expression: String(expression),
-    result: Number(result),
-    timestamp: Date.now()
+    result: typeof result === 'number' ? result : Number(result),
+    timestamp: Date.now(),
   });
 }
 
