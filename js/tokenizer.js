@@ -1,6 +1,6 @@
 /**
  * Tokenizer Seguro para CALCULADORA PRO.
- * Whitelist rigorosa + suporte a unary minus e validação de números.
+ * Suporta notação brasileira: . = milhar, , = decimal (ex.: 1.234,56).
  */
 export const TokenType = {
   NUMBER: 'NUMBER',
@@ -16,9 +16,55 @@ const OPERATORS = new Set(['+', '-', '*', '/', '%', '^']);
 const FUNCTIONS = new Set([
   'sqrt', 'cbrt', 'fact', 'log', 'ln',
   'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
-  'abs', 'sinh', 'cosh', 'tanh'
+  'abs', 'sinh', 'cosh', 'tanh',
 ]);
 const CONSTANTS = new Set(['pi', 'e']);
+
+/**
+ * Normaliza literal numérico (pt-BR ou en) para string parseável por parseFloat.
+ * - 1.234,56 → 1234.56
+ * - 62.493   → 62493   (milhar)
+ * - 5,5      → 5.5
+ * - 3.14     → 3.14    (decimal com ponto)
+ * @param {string} raw
+ * @returns {string}
+ */
+export function normalizeNumberLiteral(raw) {
+  if (!raw || raw === ',' || raw === '.') {
+    throw new Error('Número inválido');
+  }
+
+  const commaCount = (raw.match(/,/g) || []).length;
+  const dotCount = (raw.match(/\./g) || []).length;
+
+  if (commaCount > 1) {
+    throw new Error('Número inválido: múltiplas vírgulas');
+  }
+
+  // Tem vírgula → notação brasileira (ponto = milhar, vírgula = decimal)
+  if (commaCount === 1) {
+    const normalized = raw.replace(/\./g, '').replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(normalized)) {
+      throw new Error('Número inválido');
+    }
+    return normalized;
+  }
+
+  // Só pontos
+  if (dotCount >= 1) {
+    // Padrão de milhar: 1.000 ou 62.493 ou 1.000.000
+    if (/^\d{1,3}(\.\d{3})+$/.test(raw)) {
+      return raw.replace(/\./g, '');
+    }
+    // Um único ponto → decimal estilo 3.14
+    if (dotCount === 1) {
+      return raw;
+    }
+    throw new Error('Número inválido: pontos decimais/milhar ambíguos');
+  }
+
+  return raw;
+}
 
 /**
  * @param {string} expression
@@ -31,8 +77,8 @@ export function tokenize(expression) {
   if (expression.length === 0) {
     throw new Error('Expressão vazia');
   }
-  if (expression.length > 1000) {
-    throw new Error('Limite de caracteres excedido (máx. 1000)');
+  if (expression.length > 2000) {
+    throw new Error('Limite de caracteres excedido');
   }
 
   const tokens = [];
@@ -46,22 +92,25 @@ export function tokenize(expression) {
       continue;
     }
 
-    // Números (com no máximo um ponto decimal)
-    if (/\d/.test(char) || (char === '.' && i + 1 < expression.length && /\d/.test(expression[i + 1]))) {
-      let num = '';
-      let hasDot = false;
-      while (i < expression.length && (/\d/.test(expression[i]) || expression[i] === '.')) {
-        if (expression[i] === '.') {
-          if (hasDot) throw new Error('Número inválido: múltiplos pontos decimais');
-          hasDot = true;
-        }
-        num += expression[i];
+    // Números: dígitos, pontos de milhar e vírgula decimal
+    if (
+      /\d/.test(char) ||
+      (char === ',' && i + 1 < expression.length && /\d/.test(expression[i + 1])) ||
+      (char === '.' && i + 1 < expression.length && /\d/.test(expression[i + 1]))
+    ) {
+      let raw = '';
+      while (
+        i < expression.length &&
+        (/\d/.test(expression[i]) || expression[i] === '.' || expression[i] === ',')
+      ) {
+        raw += expression[i];
         i++;
       }
-      if (num === '.' || num.length > 20) {
-        throw new Error(num === '.' ? 'Número inválido' : 'Número excessivamente longo');
+      if (raw.length > 40) {
+        throw new Error('Número excessivamente longo');
       }
-      tokens.push({ type: TokenType.NUMBER, value: num });
+      const normalized = normalizeNumberLiteral(raw);
+      tokens.push({ type: TokenType.NUMBER, value: normalized });
       continue;
     }
 
