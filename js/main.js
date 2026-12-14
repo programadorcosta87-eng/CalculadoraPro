@@ -1,5 +1,6 @@
 /**
  * UI Controller — CALCULADORA PRO
+ * Formatação ao vivo estilo calculadora BR: 100000 → 100.000 | 0,5
  */
 import { calculate, formatResult } from './engine.js';
 import { addEntry, getEntries, clearHistory } from './history.js';
@@ -60,6 +61,70 @@ const BUTTONS = [
 const RESTART_VALUES = new Set([
   'sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'fact', 'pi', 'e',
 ]);
+
+function stripGrouping(numStr) {
+  if (numStr.includes(',')) {
+    const [intPart, ...rest] = numStr.split(',');
+    return intPart.replace(/\./g, '') + ',' + rest.join('');
+  }
+  return numStr.replace(/\./g, '');
+}
+
+function applyGrouping(raw) {
+  if (!raw) return '';
+
+  const neg = raw.startsWith('-');
+  let s = neg ? raw.slice(1) : raw;
+
+  let intPart;
+  let frac = null;
+  if (s.includes(',')) {
+    const parts = s.split(',');
+    intPart = parts[0].replace(/\D/g, '');
+    frac = parts.slice(1).join('').replace(/\D/g, '');
+  } else {
+    intPart = s.replace(/\D/g, '');
+  }
+
+  if (intPart === '') intPart = '0';
+  intPart = intPart.replace(/^0+(?=\d)/, '');
+
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  let out = frac !== null ? `${grouped},${frac}` : grouped;
+  if (neg) out = `-${out}`;
+  return out;
+}
+
+function trailingNumber(expr) {
+  const m = expr.match(/(\d{1,3}(?:\.\d{3})*(?:,\d*)?|\d+(?:,\d*)?)$/);
+  if (!m) return null;
+  return {
+    prefix: expr.slice(0, expr.length - m[0].length),
+    number: m[0],
+  };
+}
+
+function appendDigit(expr, digit) {
+  const t = trailingNumber(expr);
+  if (!t) {
+    return expr + applyGrouping(digit);
+  }
+  const raw = stripGrouping(t.number) + digit;
+  const [intSide, fracSide] = raw.includes(',') ? raw.split(',') : [raw, null];
+  if (intSide.replace(/-/g, '').length > 15) return expr;
+  if (fracSide !== null && fracSide.length > 10) return expr;
+  return t.prefix + applyGrouping(raw);
+}
+
+function appendDecimal(expr) {
+  const t = trailingNumber(expr);
+  if (!t) {
+    return expr + '0,';
+  }
+  const raw = stripGrouping(t.number);
+  if (raw.includes(',')) return expr;
+  return t.prefix + applyGrouping(raw + ',');
+}
 
 function toEngine(expr) {
   return expr
@@ -155,10 +220,20 @@ function clearError() {
 }
 
 function smartBackspace(expr) {
-  const suffixes = ['n!(', 'sqrt(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'abs(', '√('];
+  const suffixes = ['n!(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'abs(', '√('];
   for (const s of suffixes) {
     if (expr.endsWith(s)) return expr.slice(0, -s.length);
   }
+
+  const t = trailingNumber(expr);
+  if (t) {
+    const raw = stripGrouping(t.number);
+    if (raw.length <= 1) return t.prefix;
+    const nextRaw = raw.slice(0, -1);
+    if (nextRaw === '' || nextRaw === '-') return t.prefix;
+    return t.prefix + applyGrouping(nextRaw);
+  }
+
   return expr.slice(0, -1);
 }
 
@@ -208,18 +283,30 @@ function handleInput(value) {
   }
 
   if (justCalculated) {
-    const isDigitOrDot = /^[0-9.,]$/.test(value);
-    if (RESTART_VALUES.has(value) || isDigitOrDot) {
+    const isDigit = /^[0-9]$/.test(value);
+    const isComma = value === ',' || value === '.';
+    if (RESTART_VALUES.has(value) || isDigit || isComma) {
       currentExpression = '';
     }
     justCalculated = false;
+  }
+
+  if (/^[0-9]$/.test(value)) {
+    currentExpression = appendDigit(currentExpression, value);
+    displayResult.textContent = currentExpression || '0';
+    return;
+  }
+
+  if (value === ',' || value === '.') {
+    currentExpression = appendDecimal(currentExpression);
+    displayResult.textContent = currentExpression || '0';
+    return;
   }
 
   const btn = findButton(value);
   if (btn && btn.insert != null) {
     currentExpression += btn.insert;
   } else {
-    // teclado: ponto de milhar ou outros caracteres literais
     currentExpression += value;
   }
 
@@ -245,12 +332,9 @@ document.addEventListener('keydown', (event) => {
   } else if (key === '/') {
     event.preventDefault();
     handleInput('/');
-  } else if (key === ',') {
+  } else if (key === ',' || key === '.') {
     event.preventDefault();
     handleInput(',');
-  } else if (key === '.') {
-    event.preventDefault();
-    handleInput('.'); // separador de milhar (pt-BR)
   } else if (['(', ')', '^', '%'].includes(key)) {
     event.preventDefault();
     handleInput(key);
