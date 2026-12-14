@@ -13,11 +13,16 @@ A **Calculadora Pro** utiliza o padrão IEEE 754 (Double Precision) do JavaScrip
 *   **Fatorial:** Calculado para `n <= 170` (inteiros ≥ 0).
 
 ## 3. Tratamento de Domínios
-*   **Divisão por zero / módulo por zero:** erro explícito.
+*   **Divisão por zero:** erro explícito.
 *   **Raiz de negativo:** erro de domínio (números reais).
 *   **Logaritmos:** requerem argumentos > 0.
-*   **Unary minus:** suportado em qualquer posição válida (`-5`, `2*-3`, `--5`).
+*   **Unary minus:** suportado (`-5`, `2*-3`, `--5`).
 *   **Potência `^`:** associativa à direita (`2^3^2` = 512).
 
 ## 4. Funções trigonométricas
 Operam em **radianos**. Exemplo: `sin(pi/2)` = 1.
+
+## 5. Operador `%` (porcentagem)
+`a % b` significa **a% de b**, ou seja `(a / 100) * b`.
+
+Exemplos: `10%1000 = 100`, `20%1000 = 200`, `50%200 = 100`.

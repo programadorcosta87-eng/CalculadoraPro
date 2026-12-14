@@ -76,7 +76,6 @@ function buildKeypad() {
     keypad.appendChild(el);
   });
 
-  // Botão limpar histórico (discreto, abaixo do teclado)
   const histBtn = document.createElement('button');
   histBtn.type = 'button';
   histBtn.textContent = 'Limpar histórico';
@@ -100,13 +99,12 @@ function labelForAria(btn) {
     '*': 'Multiplicar',
     '-': 'Subtrair',
     '+': 'Somar',
-    '%': 'Resto da divisão',
+    '%': 'Porcentagem (x% de y)',
     '^': 'Potência',
   };
   return map[btn.value] || `Botão ${btn.label}`;
 }
 
-/** Fecha parênteses abertos restantes (UX: sin(0 = sin(0)) */
 function autoCloseParens(expr) {
   let open = 0;
   for (const ch of expr) {
@@ -187,7 +185,6 @@ function handleInput(value) {
     return;
   }
 
-  // Após = : número/constante/função reinicia; operador continua
   if (justCalculated) {
     if (FUNCTIONS.has(value) || value === 'pi' || value === 'e' || /[0-9.]/.test(value)) {
       currentExpression = '';
