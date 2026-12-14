@@ -15,10 +15,6 @@ let justCalculated = false;
 /** @type {boolean} */
 let hasError = false;
 
-/**
- * Botões: label (o que aparece no botão), value (token interno),
- * insert (o que vai para o visor — amigável).
- */
 const BUTTONS = [
   { label: 'C', value: 'C', insert: null, cls: 'btn-clear' },
   { label: '⌫', value: 'Backspace', insert: null, cls: 'btn-op' },
@@ -46,7 +42,7 @@ const BUTTONS = [
   { label: '+', value: '+', insert: '+', cls: 'btn-op' },
 
   { label: '0', value: '0', insert: '0', cls: 'btn-num' },
-  { label: '.', value: '.', insert: '.', cls: 'btn-num' },
+  { label: ',', value: ',', insert: ',', cls: 'btn-num' },
   { label: '%', value: '%', insert: '%', cls: 'btn-op' },
   { label: '=', value: '=', insert: null, cls: 'btn-eq' },
 
@@ -61,16 +57,10 @@ const BUTTONS = [
   { label: 'n!', value: 'fact', insert: 'n!(', cls: 'btn-fn' },
 ];
 
-/** Funções que reiniciam a expressão após um resultado */
 const RESTART_VALUES = new Set([
   'sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'fact', 'pi', 'e',
 ]);
 
-/**
- * Converte o texto do visor (símbolos bonitos) para a linguagem do motor.
- * @param {string} expr
- * @returns {string}
- */
 function toEngine(expr) {
   return expr
     .replaceAll('√', 'sqrt')
@@ -78,10 +68,9 @@ function toEngine(expr) {
     .replaceAll('π', 'pi')
     .replaceAll('×', '*')
     .replaceAll('÷', '/')
-    .replaceAll('−', '-'); // minus tipográfico → hífen
+    .replaceAll('−', '-');
 }
 
-/** Fecha parênteses abertos restantes */
 function autoCloseParens(expr) {
   let open = 0;
   for (const ch of expr) {
@@ -130,6 +119,7 @@ function labelForAria(btn) {
     '+': 'Somar',
     '%': 'Porcentagem (x% de y)',
     '^': 'Potência',
+    ',': 'Vírgula decimal',
   };
   return map[btn.value] || `Botão ${btn.label}`;
 }
@@ -164,9 +154,6 @@ function clearError() {
   }
 }
 
-/**
- * Apaga com inteligência: remove tokens multi-caractere (√(, n!(, sin(, …)
- */
 function smartBackspace(expr) {
   const suffixes = ['n!(', 'sqrt(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'abs(', '√('];
   for (const s of suffixes) {
@@ -220,9 +207,8 @@ function handleInput(value) {
     return;
   }
 
-  // Após = : número/constante/função reinicia; operador continua
   if (justCalculated) {
-    const isDigitOrDot = /^[0-9.]$/.test(value);
+    const isDigitOrDot = /^[0-9.,]$/.test(value);
     if (RESTART_VALUES.has(value) || isDigitOrDot) {
       currentExpression = '';
     }
@@ -233,6 +219,7 @@ function handleInput(value) {
   if (btn && btn.insert != null) {
     currentExpression += btn.insert;
   } else {
+    // teclado: ponto de milhar ou outros caracteres literais
     currentExpression += value;
   }
 
@@ -258,7 +245,13 @@ document.addEventListener('keydown', (event) => {
   } else if (key === '/') {
     event.preventDefault();
     handleInput('/');
-  } else if (['(', ')', '.', '^', '%'].includes(key)) {
+  } else if (key === ',') {
+    event.preventDefault();
+    handleInput(',');
+  } else if (key === '.') {
+    event.preventDefault();
+    handleInput('.'); // separador de milhar (pt-BR)
+  } else if (['(', ')', '^', '%'].includes(key)) {
     event.preventDefault();
     handleInput(key);
   } else if (key === 'Enter' || key === '=') {
