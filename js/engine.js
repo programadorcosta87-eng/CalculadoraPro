@@ -89,8 +89,8 @@ export function calculate(expression) {
           res = a / b;
           break;
         case '%':
-          if (b === 0) throw new Error('Módulo por zero');
-          res = a % b;
+          // Porcentagem: a%b = (a/100)*b  →  10%1000 = 100
+          res = (a / 100) * b;
           break;
         case '^':
           res = Math.pow(a, b);
