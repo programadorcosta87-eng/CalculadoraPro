@@ -116,14 +116,26 @@ export function calculate(expression) {
 }
 
 /**
- * Formata o resultado para exibição.
+ * Formata o resultado em padrão brasileiro:
+ * milhar com ponto, decimal com vírgula (ex.: 1056.5 → 1.056,5).
  * @param {number} value
  * @returns {string}
  */
 export function formatResult(value) {
   if (!Number.isFinite(value)) return String(value);
+
   const rounded = Math.round(value * 1e12) / 1e12;
-  if (Number.isInteger(rounded)) return String(rounded);
-  const s = rounded.toPrecision(12);
-  return parseFloat(s).toString();
+
+  let fractionDigits = 0;
+  if (!Number.isInteger(rounded)) {
+    const s = rounded.toFixed(10).replace(/\.?0+$/, '');
+    const dot = s.indexOf('.');
+    fractionDigits = dot >= 0 ? s.length - dot - 1 : 0;
+  }
+
+  return rounded.toLocaleString('pt-BR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Math.min(10, Math.max(fractionDigits, 0)),
+    useGrouping: true,
+  });
 }
