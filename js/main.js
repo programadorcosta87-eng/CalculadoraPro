@@ -15,7 +15,7 @@ let justCalculated = false;
 /** @type {boolean} */
 let hasError = false;
 
-// Layout: 4 colunas. Labels amigáveis + valor interno
+// Layout 4 colunas — todos os botões com função clara
 const BUTTONS = [
   { label: 'C', value: 'C', cls: 'btn-clear' },
   { label: '⌫', value: 'Backspace', cls: 'btn-op' },
@@ -44,21 +44,24 @@ const BUTTONS = [
 
   { label: '0', value: '0', cls: 'btn-num' },
   { label: '.', value: '.', cls: 'btn-num' },
-  { label: '^', value: '^', cls: 'btn-op' },
+  { label: '%', value: '%', cls: 'btn-op' },
   { label: '=', value: '=', cls: 'btn-eq' },
 
   { label: '√', value: 'sqrt', cls: 'btn-fn' },
   { label: 'log', value: 'log', cls: 'btn-fn' },
   { label: 'ln', value: 'ln', cls: 'btn-fn' },
-  { label: 'π', value: 'pi', cls: 'btn-fn' },
+  { label: '^', value: '^', cls: 'btn-op' },
 
+  { label: 'π', value: 'pi', cls: 'btn-fn' },
   { label: 'e', value: 'e', cls: 'btn-fn' },
   { label: 'abs', value: 'abs', cls: 'btn-fn' },
   { label: 'n!', value: 'fact', cls: 'btn-fn' },
-  { label: 'Hist', value: 'ClearHist', cls: 'btn-clear' },
 ];
 
-const FUNCTIONS = new Set(['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'cbrt', 'fact', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh']);
+const FUNCTIONS = new Set([
+  'sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs', 'cbrt', 'fact',
+  'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
+]);
 
 function buildKeypad() {
   keypad.innerHTML = '';
@@ -72,24 +75,46 @@ function buildKeypad() {
     el.addEventListener('click', () => handleInput(btn.value));
     keypad.appendChild(el);
   });
+
+  // Botão limpar histórico (discreto, abaixo do teclado)
+  const histBtn = document.createElement('button');
+  histBtn.type = 'button';
+  histBtn.textContent = 'Limpar histórico';
+  histBtn.className = 'btn-hist';
+  histBtn.setAttribute('aria-label', 'Limpar histórico de cálculos');
+  histBtn.addEventListener('click', () => handleInput('ClearHist'));
+  keypad.parentElement.appendChild(histBtn);
 }
 
 function labelForAria(btn) {
   const map = {
-    C: 'Limpar',
-    Backspace: 'Apagar',
+    C: 'Limpar tudo',
+    Backspace: 'Apagar último caractere',
     ClearHist: 'Limpar histórico',
     '=': 'Calcular',
     sqrt: 'Raiz quadrada',
     pi: 'Constante pi',
-    e: 'Constante e',
+    e: 'Constante de Euler',
     fact: 'Fatorial',
     '/': 'Dividir',
     '*': 'Multiplicar',
     '-': 'Subtrair',
     '+': 'Somar',
+    '%': 'Resto da divisão',
+    '^': 'Potência',
   };
   return map[btn.value] || `Botão ${btn.label}`;
+}
+
+/** Fecha parênteses abertos restantes (UX: sin(0 = sin(0)) */
+function autoCloseParens(expr) {
+  let open = 0;
+  for (const ch of expr) {
+    if (ch === '(') open++;
+    else if (ch === ')') open--;
+  }
+  if (open <= 0) return expr;
+  return expr + ')'.repeat(open);
 }
 
 function updateDisplays() {
@@ -147,11 +172,12 @@ function handleInput(value) {
 
   if (value === '=') {
     if (!currentExpression.trim()) return;
+    const toEval = autoCloseParens(currentExpression);
     try {
-      const result = calculate(currentExpression);
+      const result = calculate(toEval);
       const formatted = formatResult(result);
-      addEntry(currentExpression, result);
-      displayExpression.textContent = `${currentExpression} =`;
+      addEntry(toEval, result);
+      displayExpression.textContent = `${toEval} =`;
       displayResult.textContent = formatted;
       currentExpression = formatted;
       justCalculated = true;
@@ -161,6 +187,7 @@ function handleInput(value) {
     return;
   }
 
+  // Após = : número/constante/função reinicia; operador continua
   if (justCalculated) {
     if (FUNCTIONS.has(value) || value === 'pi' || value === 'e' || /[0-9.]/.test(value)) {
       currentExpression = '';
@@ -179,7 +206,6 @@ function handleInput(value) {
 
 document.addEventListener('keydown', (event) => {
   const key = event.key;
-
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
   if (/^[0-9]$/.test(key)) {
