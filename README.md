@@ -1,108 +1,109 @@
 # Calculadora Pro
 
-Calculadora científica web com motor **seguro** (sem `eval`), notação brasileira, interface premium e histórico local.
+Calculadora científica web desenvolvida com **HTML, CSS e JavaScript puro (ES modules)**. O projeto reúne uma interface responsiva, operações matemáticas e um mecanismo próprio de interpretação e avaliação de expressões.
 
-Feita para uso diário e para demonstrar qualidade de código a recrutadores.
-
----
-
-## Demonstração
-
-> Após o deploy (Vercel, Netlify ou GitHub Pages), coloque o link aqui:
->
-> **Live:** _https://seu-dominio.vercel.app_
-
-### Teste rápido
-
-```text
-√(16)+n!(4)×(sin(π÷2)+cos(0))−log(100)+abs(−3)^2+10%50
-```
-
-**Resultado esperado:** `64`
-
----
-
-## Destaques
-
-| Área | O que entrega |
-|------|----------------|
-| **Segurança** | Tokenizer com whitelist, parser Shunting-yard, avaliação em RPN — zero `eval` / `Function` |
-| **Notação BR** | Milhar com `.`, decimal com `,` — formatação **ao digitar** (`100000` → `100.000`) |
-| **UX** | Tema dark, teclado físico, botão **Colar** no visor, histórico em `localStorage` |
-| **Matemática** | `+ − × ÷ ^ %`, `√`, `sin cos tan`, `log ln`, `abs`, `n!`, `π`, `e` |
-| **Deploy** | `vercel.json` com CSP, HSTS, `X-Frame-Options` e demais headers |
-
----
+Este repositório apresenta a implementação, a organização dos módulos e algumas decisões técnicas do projeto.
 
 ## Funcionalidades
 
-- **Porcentagem:** `10%1000` = `100` (10% de 1000)
-- **Precedência e associatividade:** `2+3×4` = 14 · `2^3^2` = 512 (direita)
-- **Unary minus:** `-5`, `2×−3`, `−(2+3)`
-- **Auto-fecha parênteses** ao pressionar `=`
-- **Colar:** clique no visor → **Colar**, ou `Ctrl/Cmd+V` (aceita número ou expressão)
-- **Trigonometria em radianos:** `sin(π÷2)` = 1
-- **Erros claros:** divisão por zero, domínio inválido, fatorial inválido, etc.
+- Operações aritméticas: adição, subtração, multiplicação e divisão.
+- Potenciação, porcentagem e uso de parênteses.
+- Suporte a números negativos e precedência de operadores.
+- Funções: raiz quadrada, seno, cosseno, tangente, logaritmo, logaritmo natural, valor absoluto e fatorial.
+- Constantes matemáticas π e *e*.
+- Notação numérica brasileira, com ponto para agrupamento de milhares e vírgula decimal.
+- Entrada por teclado físico e pelos botões da interface.
+- Colagem de números e expressões.
+- Histórico local dos cálculos, com opção para limpar os registros.
 
----
+As funções trigonométricas trabalham em radianos. O operador de porcentagem interpreta `a % b` como `a%` de `b`.
 
-## Como rodar localmente
+## Implementação
 
-Qualquer servidor estático na raiz do projeto:
+O processamento de expressões é dividido em etapas:
+
+1. **Tokenização:** identifica números, operadores, funções e constantes permitidos.
+2. **Análise sintática:** converte a expressão para notação pós-fixa (RPN) usando o algoritmo Shunting-yard.
+3. **Avaliação:** calcula o resultado a partir da sequência RPN.
+
+O mecanismo utiliza uma lista explícita de operadores, funções e constantes, sem recorrer a `eval()` ou `new Function()`. Também contém validações para entradas inválidas, operações fora do domínio matemático e limites de processamento.
+
+O histórico é mantido no `localStorage` do navegador e limitado aos 20 registros mais recentes.
+
+## Tecnologias
+
+- **HTML5** — estrutura da aplicação.
+- **CSS3** — layout, identidade visual e adaptação a telas menores.
+- **JavaScript (ES modules)** — interface, tokenização, análise e avaliação matemática.
+- **Web Storage API** — persistência local do histórico.
+
+O projeto não exige framework, etapa de build ou dependências de runtime.
+
+## Executar localmente
+
+É necessário ter Python ou Node.js instalado para iniciar um servidor HTTP estático.
+
+Com Python:
 
 ```bash
-# Python
 python -m http.server 8080
+```
 
-# Node (se tiver)
+Ou, com Node.js e npx:
+
+```bash
 npx serve .
 ```
 
-Abra `http://localhost:8080`.
+Depois, acesse [http://localhost:8080](http://localhost:8080).
 
-### Deploy
-
-- **Vercel / Netlify:** importe o repositório; a raiz já é estática.
-- **GitHub Pages:** publique a branch `master` (ou a pasta de build, se houver).
-
-O arquivo `vercel.json` já define headers de segurança para a Vercel.
-
----
-
-## Estrutura do projeto
+## Estrutura do repositório
 
 ```text
-├── index.html          # Shell da UI
-├── css/style.css       # Tema dark + layout
+CalculadoraPro/
+├── index.html
+├── css/
+│   └── style.css
 ├── js/
-│   ├── main.js         # UI, formatação BR, colar, teclado
-│   ├── engine.js       # Avaliação RPN + formatResult (pt-BR)
-│   ├── parser.js       # Infix → RPN (Shunting-yard)
-│   ├── tokenizer.js    # Léxico + números BR
-│   └── history.js      # Histórico em localStorage
-├── vercel.json         # Headers de segurança
-├── DOCS_MATH.md        # Detalhes do motor matemático
-├── PRIVACY.md          # Privacidade
-└── AUDIT_REPORT.md     # Notas de auditoria
+│   ├── main.js
+│   ├── engine.js
+│   ├── parser.js
+│   ├── tokenizer.js
+│   └── history.js
+├── vercel.json
+├── DOCS_MATH.md
+├── PRIVACY.md
+├── AUDIT_REPORT.md
+└── README.md
 ```
 
+| Arquivo | Responsabilidade |
+|---|---|
+| `index.html` | Estrutura principal da interface. |
+| `css/style.css` | Estilos e comportamento visual responsivo. |
+| `js/main.js` | Controles da interface, teclado, formatação e colagem. |
+| `js/tokenizer.js` | Reconhecimento e validação dos tokens. |
+| `js/parser.js` | Conversão da expressão para RPN. |
+| `js/engine.js` | Avaliação matemática e formatação dos resultados. |
+| `js/history.js` | Leitura, gravação e limpeza do histórico local. |
+| `vercel.json` | Configuração de cabeçalhos HTTP de segurança para deploy na Vercel. |
+
+## Segurança e privacidade
+
+- A avaliação das expressões não utiliza execução dinâmica de código por `eval` ou `Function`.
+- O tokenizer aceita apenas operadores, funções, constantes e formatos numéricos reconhecidos.
+- Há limites de tamanho para expressões, números, profundidade de parênteses e cálculo de fatorial.
+- O histórico fica no armazenamento local do navegador; os cálculos são processados no próprio dispositivo.
+- O arquivo `vercel.json` configura cabeçalhos como Content Security Policy, HSTS, proteção contra incorporação em frames e política de permissões para a Vercel.
+
+Consulte [PRIVACY.md](PRIVACY.md) para os detalhes descritos sobre armazenamento e privacidade.
+
+## Documentação
+
+- [DOCS_MATH.md](DOCS_MATH.md) — detalhes do motor matemático, precisão numérica e regras das operações.
+- [AUDIT_REPORT.md](AUDIT_REPORT.md) — registro de problemas identificados e correções documentadas.
+- [PRIVACY.md](PRIVACY.md) — informações sobre dados e armazenamento local.
+
 ---
 
-## Stack e decisões técnicas
-
-- **Vanilla JS (ES modules)** — sem bundler obrigatório, fácil de auditar
-- **Parser próprio** — expressão → tokens → RPN → resultado
-- **Sem dependências de runtime** — menos superfície de ataque e deploy simples
-- **Acessibilidade** — `aria-label` nos botões, `aria-live` no visor
-
----
-
-## Privacidade
-
-Nenhum cálculo ou histórico é enviado a servidor. O histórico fica só no navegador (`localStorage`). Veja [PRIVACY.md](PRIVACY.md).
-
----
-
-## Licença
-
-Projeto pessoal de portfólio. Uso do código sob permissão do autor, salvo indicação em contrário no repositório.
+Projeto de portfólio para demonstração de desenvolvimento web com JavaScript, lógica de programação, organização modular e tratamento de expressões matemáticas.
