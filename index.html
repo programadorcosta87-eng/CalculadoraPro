@@ -10,7 +10,8 @@
 </head>
 <body>
   <main class="calculator" role="application" aria-label="Calculadora científica">
-    <div class="display" aria-live="polite">
+    <div class="display" id="display" aria-live="polite">
+      <button type="button" id="paste-btn" class="btn-paste" hidden aria-label="Colar da área de transferência">Colar</button>
       <div id="history" class="history" aria-label="Histórico recente"></div>
       <div id="result" class="result">0</div>
     </div>
