@@ -4,6 +4,10 @@ Calculadora científica web desenvolvida com **HTML, CSS e JavaScript puro (ES m
 
 Este repositório apresenta a implementação, a organização dos módulos e algumas decisões técnicas do projeto.
 
+## Demonstração
+
+**Acesse a aplicação:** [Calculadora Pro — versão online](https://calculadora-pro-dun.vercel.app/)
+
 ## Funcionalidades
 
 - Operações aritméticas: adição, subtração, multiplicação e divisão.
