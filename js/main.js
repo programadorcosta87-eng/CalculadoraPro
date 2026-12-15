@@ -123,6 +123,7 @@ function appendDecimal(expr) {
 function toEngine(expr) {
   return expr
     .replaceAll('√', 'sqrt')
+    .replace(/n!\s*\(/g, 'fact(')
     .replaceAll('n!', 'fact')
     .replaceAll('π', 'pi')
     .replaceAll('×', '*')
@@ -343,8 +344,6 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-/* ---------- Colar (visor + Ctrl/Cmd+V) ---------- */
-
 let pasteHideTimer = null;
 
 function showPasteButton() {
@@ -410,7 +409,8 @@ function sanitizePaste(text) {
     .replace(/√\s*\(/g, 'sqrt(')
     .replace(/√/g, 'sqrt(');
 
-  s = s.replace(/[^0-9+\-*/%^().,a-zA-Z\s]/g, '');
+  // Inclui ! para fatorial n!
+  s = s.replace(/[^0-9+\-*/%^()!.,a-zA-Z\s]/g, '');
   s = s.replace(/\s+/g, '');
 
   s = s
