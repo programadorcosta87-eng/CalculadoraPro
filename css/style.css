@@ -69,6 +69,8 @@ body {
   align-items: flex-end;
   gap: 6px;
   overflow: hidden;
+  position: relative;
+  cursor: pointer;
 }
 
 .history {
@@ -139,7 +141,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Variantes */
 .btn-num {
   background: var(--surface-2);
 }
@@ -171,7 +172,6 @@ button:focus-visible {
   font-size: 0.9rem;
 }
 
-/* Responsivo */
 @media (max-width: 380px) {
   .calculator {
     padding: 14px;
@@ -194,7 +194,6 @@ button:focus-visible {
   }
 }
 
-/* Botão limpar histórico (fora do grid) */
 .btn-hist {
   width: 100%;
   margin-top: 12px;
@@ -210,4 +209,36 @@ button:focus-visible {
   color: #fca5a5;
   border-color: rgba(252, 165, 165, 0.4);
   background: rgba(239, 68, 68, 0.08);
+}
+
+.btn-paste {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 4px 10px;
+  min-height: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s ease;
+}
+
+.btn-paste.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.btn-paste:hover {
+  background: #243044;
+  border-color: rgba(59, 130, 246, 0.45);
+  color: #fff;
 }
